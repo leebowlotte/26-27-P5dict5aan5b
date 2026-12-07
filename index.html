@@ -2308,7 +2308,7 @@
                 videoEl.classList.remove('hidden');
                 
                 const candidates = [
-                    `${encodeURIComponent('26-27 P.2 dictation')}/${encodeURIComponent(vInfo.filename)}`,
+                    `${encodeURIComponent('26-27 P.5 dictation')}/${encodeURIComponent(vInfo.filename)}`,
                     `./${encodeURIComponent(vInfo.filename)}`,
                     `videos/${encodeURIComponent(vInfo.filename)}`
                 ];
@@ -2447,7 +2447,7 @@
 
         function initDefaultRelativeVideos() {
             const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
-            const folderPrefix = encodeURIComponent('26-27 P.2 dictation');
+            const folderPrefix = encodeURIComponent('26-27 P.5 dictation');
             allPhonemes.forEach(p => {
                 if (p.defaultFile && !state.mouthVideos[p.id]) {
                     state.mouthVideos[p.id] = {
