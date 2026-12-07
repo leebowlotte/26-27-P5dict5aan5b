@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>海洋寵物默書大冒險 P.5 · Ocean Pet Dictation Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 45%, #7dd3fc 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border: 3px solid #ffffff;
+            box-shadow: 0 12px 28px -6px rgba(2, 132, 199, 0.18), 0 4px 10px -2px rgba(2, 132, 199, 0.08);
+            border-radius: 1.75rem;
+        }
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.18);
+        }
+        .letter-tile {
+            background: #ffffff;
+            border: 2.5px solid #cbd5e1;
+            box-shadow: 0 4px 0 #94a3b8;
+            transition: all 0.12s ease;
+            user-select: none;
+        }
+        .letter-tile:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #94a3b8;
+        }
+        .letter-tile.used {
+            opacity: 0.32;
+            pointer-events: none;
+            transform: scale(0.94);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.4s ease-in-out infinite;
+        }
+        @keyframes happyBounce {
+            0%, 100% { transform: scale(1) translateY(0); }
+            30% { transform: scale(1.25) translateY(-12px) rotate(-6deg); }
+            65% { transform: scale(1.18) translateY(-6px) rotate(6deg); }
+        }
+        .animate-eat {
+            animation: happyBounce 0.75s ease-in-out 2;
+        }
+        .sound-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background-color: #0284c7;
+            margin-top: 3px;
+        }
+        .sound-bar {
+            display: inline-block;
+            width: 90%;
+            height: 4px;
+            border-radius: 9999px;
+            background-color: #f97316;
+            margin-top: 4px;
+        }
+        .sound-silent {
+            display: inline-block;
+            font-size: 11px;
+            line-height: 1;
+            color: #94a3b8;
+            font-weight: 900;
+            margin-top: 1px;
+        }
+    </style>
+</head>
+<body class="pb-14">
+
+    <!-- 頂部導航與狀態列 -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-2 border-sky-200 px-3 py-2.5 shadow-sm">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center text-2xl shadow-md">🐬</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black text-sky-900 leading-tight">海洋寵物默書大冒險 P.5</h1>
+                    <p class="text-[11px] font-bold text-sky-600">Ocean Pet Dictation · P.5 Dict 4 & 5 · British RP Voice</p>
+                </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                <button onclick="openPhonicsGuide()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1">
+                    <span>📖</span><span>拼讀寶典 & 嘴型</span>
+                </button>
+
+                <button onclick="openLeaderboardModal()" class="btn-3d bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1">
+                    <span>🏆</span><span>P.5 全級排名</span>
+                </button>
+
+                <button onclick="openTeacherDashboard()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1">
+                    <span>👩‍🏫</span><span>老師後台</span>
+                </button>
+
+                <div id="hudBar" class="hidden items-center gap-1.5 bg-sky-50 border-2 border-sky-200 px-2.5 py-1 rounded-xl">
+                    <span id="hudStudentBadge" class="text-xs font-black text-sky-900 bg-white px-2 py-0.5 rounded-lg border border-sky-200">5A · 陳大文</span>
+                    <span class="text-xs font-black text-amber-600 flex items-center gap-0.5">🪙 <span id="hudCoins">0</span></span>
+                    <span class="text-xs font-black text-indigo-600 flex items-center gap-0.5">⭐ <span id="hudScore">0</span></span>
+                    <button onclick="logoutStudent()" title="切換學生" class="text-xs text-slate-400 hover:text-rose-500 font-bold ml-1">登出</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息橫幅 -->
+    <div id="globalToastBanner" class="hidden max-w-4xl mx-auto mt-3 px-4">
+        <div id="globalToastText" class="bg-emerald-600 text-white font-black text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg text-center border-2 border-emerald-300"></div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-5">
+
+        <!-- ==================== VIEW 1: 學生登入畫面 ==================== -->
+        <section id="loginView" class="bubble-card p-6 sm:p-10 max-w-lg mx-auto text-center mt-4">
+            <div class="text-6xl mb-3 animate-float">🐳✨</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-900 mb-1">歡迎來到海底默書王國！</h2>
+            <p class="text-sm font-bold text-slate-500 mb-6">Welcome to Ocean Pet Dictation Adventure (P.5 Dict 4 & 5)</p>
+
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-black text-sky-900 mb-1">1. 選擇班別 Class (P.5)</label>
+                    <select id="loginClass" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-sky-50/60 font-bold text-slate-800 focus:outline-none focus:border-sky-500">
+                        <option value="5A">5A</option>
+                        <option value="5B">5B</option>
+                        <option value="5C">5C</option>
+                        <option value="5D">5D</option>
+                        <option value="5E">5E</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-black text-sky-900 mb-1">2. 輸入學生姓名 Student Name</label>
+                    <input id="loginName" type="text" placeholder="例如：Chan Tai Man / 陳大文" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 bg-white font-bold text-slate-800 focus:outline-none focus:border-sky-500">
+                </div>
+
+                <p id="loginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">⚠️ 請先輸入你的姓名喔！Please enter your name.</p>
+
+                <button onclick="handleLogin()" class="btn-3d w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-lg py-3.5 rounded-2xl mt-2">
+                    開始 P.5 默書闖關！Start Adventure 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: 主大廳 ==================== -->
+        <section id="lobbyView" class="hidden space-y-5">
+
+            <!-- 挑戰模式切換卡 -->
+            <div class="bubble-card p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-sky-950">🎯 選擇默書挑戰模式 Choose Challenge Mode</h2>
+                        <p id="modeDescText" class="text-xs font-bold text-slate-500">目前為「全提示模式」：同時顯示情境漫畫記憶卡與 Sound Buttons（1.0x 金幣）。</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button id="modeHintBtn" onclick="setHintMode('full')" class="btn-3d p-3 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🌱</span>
+                        <div>
+                            <div class="font-black text-sky-900 text-xs sm:text-sm">全提示模式 Full Hints</div>
+                            <div class="text-[11px] font-bold text-sky-600">圖像記憶 ＋ Sound Dots（1.0x）</div>
+                        </div>
+                    </button>
+                    <button id="modeNoDotsBtn" onclick="setHintMode('visual_only')" class="btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50/50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🖼️</span>
+                        <div>
+                            <div class="font-black text-teal-900 text-xs sm:text-sm">純圖像模式 No Sound Dots</div>
+                            <div class="text-[11px] font-bold text-teal-600">只看漫畫圖解，隱藏音點（1.0x）</div>
+                        </div>
+                    </button>
+                    <button id="modeNoHintBtn" onclick="setHintMode('none')" class="btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-2.5">
+                        <span class="text-2xl sm:text-3xl">🏆</span>
+                        <div>
+                            <div class="font-black text-amber-800 text-xs sm:text-sm">無提示背默 Recitation (1.2x!)</div>
+                            <div class="text-[11px] font-bold text-amber-600">純記憶背默，金幣/積分 ×1.2</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 選擇默書範圍 Dictation 4 vs Dictation 5 -->
+            <div class="bubble-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-base sm:text-lg font-black text-sky-950">📚 選擇默書範圍 Select P.5 Dictation</h2>
+                    <div class="flex bg-sky-100 p-1 rounded-xl">
+                        <button id="tabDict4" onclick="selectDictation(4)" class="px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm bg-sky-600 text-white shadow transition">Dictation 4 (Accessories & Stories)</button>
+                        <button id="tabDict5" onclick="selectDictation(5)" class="px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm text-sky-800 hover:bg-white/60 transition">Dictation 5 (Holidays & Travel)</button>
+                    </div>
+                </div>
+
+                <!-- 4 大任務卡片 -->
+                <div id="missionCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </div>
+
+            <!-- 海洋寵物水族館 & 食物商店 -->
+            <div class="bubble-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-sky-950">🐠 我的海洋寵物水族館 & 補給商店</h2>
+                        <p class="text-xs font-bold text-slate-500">賺取金幣 🪙 領養海洋生物，還可以買美食餵飽牠們喔！</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="happinessBadge" class="text-xs font-black bg-pink-100 text-pink-700 px-3 py-1 rounded-full">❤️ 開心度 0</span>
+                        <span id="petCountBadge" class="text-xs font-black bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">已擁有 0 / 8 隻</span>
+                    </div>
+                </div>
+
+                <div id="feedingToast" class="hidden mb-2.5 text-center text-xs sm:text-sm font-black text-emerald-800 bg-emerald-100 border-2 border-emerald-300 py-2 px-3 rounded-xl"></div>
+
+                <div id="aquariumTank" class="min-h-[104px] bg-gradient-to-b from-cyan-100/80 to-blue-200/80 border-2 border-cyan-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-3 mb-4">
+                    <span class="text-xs font-bold text-sky-700">水族館正在籌備中，快點賺金幣領養第一位海洋小夥伴吧！</span>
+                </div>
+
+                <div class="flex items-center gap-2 mb-3 border-b-2 border-sky-100 pb-2">
+                    <button id="shopTabPets" onclick="switchShopTab('pets')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow">🐬 領養海洋寵物 Pets</button>
+                    <button id="shopTabFood" onclick="switchShopTab('food')" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition">🍤 海洋生物食物 Pet Food</button>
+                </div>
+
+                <div id="petShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                <div id="foodShopSection" class="hidden space-y-3">
+                    <div id="foodInventoryBar" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-amber-900">🎒 我的飼料背包（點選直接餵食寵物）：</span>
+                        <div id="foodBagItems" class="flex flex-wrap gap-1.5">
+                            <span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>
+                        </div>
+                    </div>
+                    <div id="foodShopGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== VIEW 3: 默書闖關作答區 ==================== -->
+        <section id="arenaView" class="hidden space-y-4">
+            <div class="bubble-card p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-sky-100">
+                    <button onclick="backToLobby()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl">⬅️ 返回大廳</button>
+                    <div class="text-center">
+                        <span id="arenaMissionTitle" class="text-sm sm:text-base font-black text-sky-900">P.5 Dictation 4 · Part A</span>
+                        <span id="arenaModePill" class="ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">🌱 圖像記憶提示</span>
+                    </div>
+                    <div id="arenaProgressText" class="text-xs sm:text-sm font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-xl">第 1 / 10 題</div>
+                </div>
+
+                <!-- Part D 專屬：四格漫畫背誦地圖（讓學生一眼看穿整段故事脈絡） -->
+                <div id="partDStoryboardBar" class="hidden mb-4 bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border-2 border-indigo-200 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-black text-indigo-950">🎬 Part D 四格連環漫畫記憶地圖（先看畫面記故事，再逐格背默！）</span>
+                        <span class="text-[11px] font-black text-indigo-600 bg-white px-2 py-0.5 rounded-lg border border-indigo-200">背誦心法：畫面 ➔ 關鍵字 ➔ 默寫</span>
+                    </div>
+                    <div id="storyboardPanels" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- 語音播放控制區 -->
+                <div class="bg-gradient-to-r from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-2xl p-4 text-center mb-4">
+                    <div class="flex items-center justify-center gap-1.5 mb-2">
+                        <span id="activeVoiceBadge" class="text-[11px] font-black bg-pink-100 text-pink-800 border border-pink-200 px-2.5 py-0.5 rounded-full">👩‍🏫 英式 AI 女真人發聲 · UK RP Female</span>
+                    </div>
+                    <p id="questionInstruction" class="text-xs sm:text-sm font-bold text-slate-600 mb-3">請仔細聆聽英式讀音，然後拼出正確的單字或句子：</p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="playCurrentAudio(1.0)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black text-sm sm:text-base px-5 py-2.5 rounded-2xl flex items-center gap-1.5">
+                            <span>🔊</span><span>正常讀音 Normal (1.0x)</span>
+                        </button>
+                        <button onclick="playCurrentAudio(0.5)" class="btn-3d bg-teal-500 hover:bg-teal-600 text-white font-black text-sm sm:text-base px-5 py-2.5 rounded-2xl flex items-center gap-1.5">
+                            <span>🐢</span><span>慢速讀音 Slow (0.5x)</span>
+                        </button>
+                    </div>
+
+                    <div id="sosHintWrapper" class="hidden mt-3 pt-3 border-t border-sky-200/80">
+                        <button onclick="activateTempHint()" class="btn-3d bg-pink-500 hover:bg-pink-600 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center gap-1.5">
+                            <span>🆘</span><span>突然忘記？開啟這題圖解與記憶提示 Show Hint (1.0x)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 圖解記憶卡 & 拼讀提示區 -->
+                <div id="phonicsHintBox" class="hidden bg-amber-50/95 border-2 border-amber-300 rounded-2xl p-3.5 mb-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-lg">🖼️ 圖像記憶 & Sound Buttons</span>
+                        <span id="hintChineseMean" class="text-xs sm:text-sm font-black text-sky-900 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200">中文：鑽石戒指</span>
+                    </div>
+
+                    <div id="visualIllustrationCard" class="bg-white border-2 border-amber-200 rounded-2xl p-3 flex items-center gap-3.5 shadow-xs">
+                        <div id="visualSceneEmoji" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-sky-100 to-amber-100 flex items-center justify-center text-3xl sm:text-4xl shrink-0 border border-amber-200 shadow-inner">
+                            💍💎
+                        </div>
+                        <div class="text-left space-y-1">
+                            <div id="visualTitle" class="text-sm sm:text-base font-black text-amber-950">圖解記憶</div>
+                            <div id="visualTitleEn" class="text-xs font-black text-sky-700">Visual Memory</div>
+                            <div id="visualCaption" class="text-xs font-bold text-slate-700 leading-relaxed"></div>
+                            <div id="visualCaptionEn" class="text-[11px] font-bold text-slate-500 leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <!-- Part D 專屬：背誦關鍵字連鎖掛鉤（Memory Anchor Chain） -->
+                    <div id="memoryHookBox" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-xl p-2.5 text-left">
+                        <div class="text-xs font-black text-indigo-900 mb-1">🧠 圖像記憶連鎖密碼（記住這幾個畫面詞，整句自動串出來！）：</div>
+                        <div id="memoryHookChain" class="flex flex-wrap items-center gap-1.5 text-xs font-black"></div>
+                    </div>
+
+                    <div id="soundButtonsVisual" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+                    <p id="hintRuleText" class="text-xs font-bold text-amber-900 bg-amber-100/70 px-3 py-1.5 rounded-xl"></p>
+                </div>
+
+                <!-- 動態作答互動區 -->
+                <div id="interactiveWorkArea" class="space-y-4"></div>
+
+                <!-- 批改回饋與下一題按鈕 -->
+                <div id="feedbackBanner" class="hidden mt-4 p-4 rounded-2xl border-2 text-center"></div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <button id="checkAnswerBtn" onclick="checkCurrentAnswer()" class="btn-3d bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-black text-base sm:text-lg px-8 py-3 rounded-2xl">
+                        ✅ 提交核對 Check Answer
+                    </button>
+                    <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-600 text-white font-black text-base sm:text-lg px-8 py-3 rounded-2xl">
+                        下一題 Next ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL 1: 海洋卡通拼讀寶典 ==================== -->
+    <div id="phonicsGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border-4 border-sky-300 flex flex-col overflow-hidden">
+            <div class="bg-gradient-to-r from-sky-500 to-teal-500 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl sm:text-3xl">🐬</span>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-black">📖 海洋卡通拼讀寶典 · Ocean Phonics & Mouth Guide</h3>
+                        <p class="text-[11px] sm:text-xs font-bold text-sky-100">British RP 50 音素、真人發音嘴型影片 & 例字讀音</p>
+                    </div>
+                </div>
+                <button onclick="closePhonicsGuide()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 text-white font-black text-lg flex items-center justify-center">✕</button>
+            </div>
+
+            <div id="mouthPlayerPanel" class="hidden bg-slate-900 text-white p-3 sm:p-4 border-b-2 border-sky-400">
+                <div class="max-w-xl mx-auto flex flex-col sm:flex-row items-center gap-4">
+                    <div class="w-full sm:w-64 aspect-video bg-black rounded-2xl overflow-hidden border-2 border-amber-400 flex items-center justify-center relative">
+                        <video id="mouthVideoEl" class="w-full h-full object-cover" controls playsinline></video>
+                        <img id="mouthImageEl" class="hidden w-full h-full object-cover" alt="Mouth shape">
+                        <div id="mouthVideoFallback" class="hidden p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                            <div id="animatedMouthEmoji" class="text-5xl animate-pulse">👄</div>
+                            <div id="mouthTipText" class="text-xs font-black text-amber-200 leading-snug"></div>
+                            <div class="text-[10px] font-bold text-slate-400">（請匯入本機影片資料夾，或將影片資料夾一同上傳至 GitHub）</div>
+                        </div>
+                    </div>
+                    <div class="flex-1 text-center sm:text-left space-y-1.5">
+                        <div class="flex items-center justify-center sm:justify-start gap-2">
+                            <span id="playerIpaBadge" class="bg-rose-500 text-white font-black text-lg px-3 py-0.5 rounded-xl">/ʃ/</span>
+                            <span id="playerGraphemes" class="text-amber-300 font-black text-sm">sh, ti, ci</span>
+                        </div>
+                        <p id="playerFileName" class="text-xs text-slate-300 font-bold">檔案：sh-ci-ti.mp4</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                            <button onclick="replayMouthVideo()" class="bg-sky-500 hover:bg-sky-600 text-white font-black text-xs px-3 py-1.5 rounded-xl">🔄 重播嘴型 Replay</button>
+                            <button onclick="pickSingleMouthVideo()" class="bg-amber-500 hover:bg-amber-600 text-white font-black text-xs px-3 py-1.5 rounded-xl">📂 換這音的本機影片</button>
+                            <button onclick="closeMouthPlayer()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl">收起影片</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-sky-50 px-4 py-2.5 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                    <button id="guideTabVowels" onclick="renderPhonicsCards('vowels')" class="px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow">🅰️ 24 個元音 Vowels</button>
+                    <button id="guideTabConsonants" onclick="renderPhonicsCards('consonants')" class="px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-sky-900 border border-sky-200">🅱️ 26 個輔音 Consonants</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <label class="cursor-pointer bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1">
+                        <span>📁 匯入本機嘴型影片資料夾 Load Videos</span>
+                        <input type="file" id="folderVideoInput" webkitdirectory directory multiple accept="video/*,image/*" class="hidden" onchange="handleFolderVideos(event)">
+                    </label>
+                    <input type="file" id="singleVideoInput" accept="video/*,image/*" class="hidden" onchange="handleSingleVideoPicked(event)">
+                </div>
+            </div>
+
+            <div id="phonicsCardsContainer" class="p-4 overflow-y-auto space-y-3 bg-slate-50/70 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: P.5 全級排名龍虎榜 ==================== -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border-4 border-indigo-300 flex flex-col overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl">🏆</span>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-black">P.5 全級默書龍虎榜 · Grade 5 Leaderboard</h3>
+                        <p class="text-[11px] font-bold text-indigo-100">按總積分 ⭐ 排名（僅顯示 5A–5E 同學）</p>
+                    </div>
+                </div>
+                <button onclick="closeLeaderboardModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 text-white font-black text-lg flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="bg-indigo-50 px-4 py-2.5 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="renderLeaderboard('ALL')" id="lbFilter_ALL" class="px-3 py-1 rounded-xl font-black text-xs bg-indigo-600 text-white">P.5 全級</button>
+                    <button onclick="renderLeaderboard('5A')" id="lbFilter_5A" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">5A</button>
+                    <button onclick="renderLeaderboard('5B')" id="lbFilter_5B" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">5B</button>
+                    <button onclick="renderLeaderboard('5C')" id="lbFilter_5C" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">5C</button>
+                    <button onclick="renderLeaderboard('5D')" id="lbFilter_5D" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">5D</button>
+                    <button onclick="renderLeaderboard('5E')" id="lbFilter_5E" class="px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200">5E</button>
+                </div>
+                <button onclick="fetchCloudLeaderboard()" class="text-xs font-black text-indigo-700 bg-white hover:bg-indigo-100 border border-indigo-200 px-3 py-1 rounded-xl">🔄 重新整理雲端排名</button>
+            </div>
+
+            <div id="leaderboardList" class="p-4 overflow-y-auto space-y-2.5 flex-1 bg-slate-50"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: 老師後台 ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border-4 border-emerald-400 flex flex-col overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl sm:text-3xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-black">老師管理後台 · P.5 Teacher Dashboard & Cloud Sync</h3>
+                        <p class="text-[11px] font-bold text-emerald-100">檢視 P.5 各班作答統計、匯出 CSV 與 Google 試算表同步</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherDashboard()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 text-white font-black text-lg flex items-center justify-center">✕</button>
+            </div>
+
+            <div id="teacherLockBox" class="p-6 sm:p-10 text-center space-y-4 max-w-md mx-auto my-auto">
+                <div class="text-5xl">🔐</div>
+                <h4 class="text-lg font-black text-slate-800">請輸入老師後台密碼</h4>
+                <p class="text-xs font-bold text-slate-500">預設教師密碼：<span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-emerald-700">1234</span></p>
+                <input id="teacherPassInput" type="password" placeholder="輸入密碼 (1234)" onkeydown="if(event.key==='Enter') unlockTeacherDashboard()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 text-center font-black text-lg focus:outline-none focus:border-emerald-600">
+                <p id="teacherPassErr" class="hidden text-xs font-bold text-rose-600">❌ 密碼不正確，請再試一次！</p>
+                <button onclick="unlockTeacherDashboard()" class="btn-3d w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-2xl">解鎖進入後台 Unlock 🔓</button>
+            </div>
+
+            <div id="teacherPanelContent" class="hidden p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-slate-50">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-emerald-200 text-center">
+                        <div class="text-xs font-bold text-slate-500">P.5 參與學生人數</div>
+                        <div id="tdTotalStudents" class="text-2xl font-black text-emerald-700 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-sky-200 text-center">
+                        <div class="text-xs font-bold text-slate-500">總完成任務次數</div>
+                        <div id="tdTotalAttempts" class="text-2xl font-black text-sky-700 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-amber-200 text-center">
+                        <div class="text-xs font-bold text-slate-500">無提示背默次數</div>
+                        <div id="tdNoHintCount" class="text-2xl font-black text-amber-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-indigo-200 text-center">
+                        <div class="text-xs font-bold text-slate-500">平均積分</div>
+                        <div id="tdAvgScore" class="text-2xl font-black text-indigo-700 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black text-slate-700">班別篩選：</span>
+                        <select id="tdClassFilter" onchange="renderTeacherTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 font-bold text-xs">
+                            <option value="ALL">全部 P.5 班別 (5A–5E)</option>
+                            <option value="5A">5A</option>
+                            <option value="5B">5B</option>
+                            <option value="5C">5C</option>
+                            <option value="5D">5D</option>
+                            <option value="5E">5E</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="fetchCloudLeaderboard(true)" class="bg-sky-500 hover:bg-sky-600 text-white font-black text-xs px-3.5 py-2 rounded-xl">🔄 同步雲端資料</button>
+                        <button onclick="exportTeacherCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2 rounded-xl">📥 匯出 P.5 Excel / CSV 成績表</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border-2 border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-emerald-50 text-emerald-950 font-black border-b border-emerald-200">
+                                <th class="py-2.5 px-3">班別</th>
+                                <th class="py-2.5 px-3">學生姓名</th>
+                                <th class="py-2.5 px-3">默書卷 / 部分</th>
+                                <th class="py-2.5 px-3">挑戰模式</th>
+                                <th class="py-2.5 px-3">答對題數</th>
+                                <th class="py-2.5 px-3">總積分</th>
+                                <th class="py-2.5 px-3">提交時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherTableBody" class="divide-y divide-slate-100 font-bold text-slate-700"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-emerald-950">☁️ Google Sheets 雲端自動匯總網址（沿用現有總表，自動記錄 5A–5E ✓）</span>
+                        <button onclick="sendTestCloudRecord()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs px-3 py-1 rounded-lg">🧪 發送測試紀錄</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="gasUrlInput" type="text" class="flex-1 px-3 py-1.5 rounded-xl border border-emerald-300 text-xs font-mono bg-white">
+                        <button onclick="saveGasUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-1.5 rounded-xl">儲存網址</button>
+                    </div>
+                    <p id="cloudTestMsg" class="hidden text-xs font-black text-emerald-700"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. P.5 默書題庫資料 (含四格故事漫畫記憶法 + Sound Buttons) =================
+        const DICTATION_DATA = {
+            4: {
+                title: "P.5 Dictation 4 · Accessories & Stories",
+                parts: {
+                    A: {
+                        name: "Part A · Target Vocabulary 目標詞彙 (10 題)",
+                        desc: "點選字母積木拼出詞彙（10 題 · 每題 10 金幣）",
+                        baseCoins: 10,
+                        items: [
+                            {
+                                answer: "a diamond ring",
+                                chinese: "一隻鑽石戒指",
+                                illustration: { emoji: "💍💎", title: "圖解記憶：閃閃發光的鑽石戒指", titleEn: "Visual Memory: A Sparkling Diamond Ring", caption: "di / a / mond 三音節（中間 a 輕讀 Schwa /ə/）加上 ring（ng 鼻音）。", captionEn: "Break into di / a / mond (weak Schwa 'a') + ring (nasal 'ng')." },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "d", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "a(ə)", type: "dot" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "音節：di / a / mond ring，a 輕讀 Schwa /ə/，ring 結尾為 ng。"
+                            },
+                            {
+                                answer: "silver earrings",
+                                chinese: "銀耳環",
+                                illustration: { emoji: "✨👂", title: "圖解記憶：一對銀色耳環", titleEn: "Visual Memory: A Pair of Silver Earrings", caption: "sil / ver（er 輕讀 /ə/）加上 ear / rings（一對耳環要加 s）。", captionEn: "sil / ver + ear / rings (plural 's' because we wear two earrings!)." },
+                                soundButtons: [{ text: "s", type: "dot" }, { text: "i", type: "dot" }, { text: "l", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "er(ə)", type: "bar" }, { text: " ", type: "space" }, { text: "ear", type: "bar" }, { text: "/", type: "slash" }, { text: "r", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }, { text: "s", type: "dot" }],
+                                rule: "留意 earrings 中間有雙寫 rr（ear + rings），字尾加 s。"
+                            },
+                            {
+                                answer: "a hairbrush",
+                                chinese: "一把髮刷",
+                                illustration: { emoji: "🪮💇‍♀️", title: "圖解記憶：梳頭髮的髮刷", titleEn: "Visual Memory: A Hairbrush", caption: "hair（頭髮）+ brush（刷子）合成一個字 hairbrush！", captionEn: "Compound word: hair + brush = hairbrush (sh at the end)." },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "air", type: "bar" }, { text: "/", type: "slash" }, { text: "b", type: "dot" }, { text: "r", type: "dot" }, { text: "u", type: "dot" }, { text: "sh", type: "bar" }],
+                                rule: "合成詞：hair / brush，hair 為三字母音線 air，結尾為 sh。"
+                            },
+                            {
+                                answer: "a comb",
+                                chinese: "一把梳子",
+                                illustration: { emoji: "🪮✨", title: "圖解記憶：扁扁的梳子", titleEn: "Visual Memory: A Comb", caption: "comb 結尾的 b 不發音（Silent b），o 讀長音 /əʊ/！", captionEn: "Remember the silent 'b' at the end of comb!" },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "c", type: "dot" }, { text: "o", type: "dot" }, { text: "mb", type: "bar" }],
+                                rule: "comb 字尾的 b 不發音（同 climb / lamb）。"
+                            },
+                            {
+                                answer: "sunglasses",
+                                chinese: "太陽眼鏡",
+                                illustration: { emoji: "🕶️☀️", title: "圖解記憶：遮擋陽光的太陽眼鏡", titleEn: "Visual Memory: Sunglasses", caption: "sun / glas / ses 三音節，中間雙寫 ss，複數加 es！", captionEn: "sun / glas / ses — double 's' in the middle and plural '-es'." },
+                                soundButtons: [{ text: "s", type: "dot" }, { text: "u", type: "dot" }, { text: "n", type: "dot" }, { text: "/", type: "slash" }, { text: "g", type: "dot" }, { text: "l", type: "dot" }, { text: "a", type: "dot" }, { text: "ss", type: "bar" }, { text: "/", type: "slash" }, { text: "e(ə)", type: "dot" }, { text: "s", type: "dot" }],
+                                rule: "音節：sun / glas / ses，中間有雙寫 ss，字尾 e 輕讀 /ə/。"
+                            },
+                            {
+                                answer: "a mirror",
+                                chinese: "一面鏡子",
+                                illustration: { emoji: "🪞👧", title: "圖解記憶：照鏡子", titleEn: "Visual Memory: Looking in a Mirror", caption: "mir / ror 兩音節，中間雙寫 rr，字尾 or 輕讀 Schwa /ə/！", captionEn: "mir / ror — double 'r' in the middle and weak Schwa 'or' at the end." },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "m", type: "dot" }, { text: "i", type: "dot" }, { text: "r", type: "dot" }, { text: "/", type: "slash" }, { text: "r", type: "dot" }, { text: "or(ə)", type: "bar" }],
+                                rule: "音節：mir / ror，中間雙寫 rr，字尾 or 輕讀 /ə/。"
+                            },
+                            {
+                                answer: "a backpack",
+                                chinese: "一個背包",
+                                illustration: { emoji: "🎒🚶‍♂️", title: "圖解記憶：背在背上的背包", titleEn: "Visual Memory: A Backpack", caption: "back（背部）+ pack（打包）= backpack，兩個 ck 音線！", captionEn: "Compound word: back + pack = backpack (two 'ck' digraphs!)." },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "b", type: "dot" }, { text: "a", type: "dot" }, { text: "ck", type: "bar" }, { text: "/", type: "slash" }, { text: "p", type: "dot" }, { text: "a", type: "dot" }, { text: "ck", type: "bar" }],
+                                rule: "合成詞：back / pack，兩部分皆以 ck 結尾。"
+                            },
+                            {
+                                answer: "a racket",
+                                chinese: "一塊球拍",
+                                illustration: { emoji: "🏸🎾", title: "圖解記憶：羽毛球拍／網球拍", titleEn: "Visual Memory: A Racket", caption: "rac / ket 兩音節，中間是 ck！", captionEn: "Two syllables: rac / ket, with 'ck' in the middle." },
+                                soundButtons: [{ text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "a", type: "dot" }, { text: "ck", type: "bar" }, { text: "/", type: "slash" }, { text: "e", type: "dot" }, { text: "t", type: "dot" }],
+                                rule: "音節：rac / ket，短元音 a 後接 ck。"
+                            },
+                            {
+                                answer: "goggles",
+                                chinese: "護目鏡 / 泳鏡",
+                                illustration: { emoji: "🥽🏊‍♂️", title: "圖解記憶：游泳護目鏡", titleEn: "Visual Memory: Swimming Goggles", caption: "gog / gles 兩音節，中間雙寫 gg，複數加 s！", captionEn: "Two syllables: gog / gles — double 'g' in the middle and 's' at the end." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "g", type: "dot" }, { text: "/", type: "slash" }, { text: "g", type: "dot" }, { text: "le", type: "bar" }, { text: "s", type: "dot" }],
+                                rule: "音節：gog / gles，中間雙寫 gg，字尾 le + s。"
+                            },
+                            {
+                                answer: "headphones",
+                                chinese: "頭戴式耳機",
+                                illustration: { emoji: "🎧🎶", title: "圖解記憶：戴在頭上的耳機", titleEn: "Visual Memory: Headphones", caption: "head（頭，ea 讀短音 /e/）+ phones（ph 讀 /f/，字尾 e 不發音 ×）！", captionEn: "head + phones ('ph' says /f/, silent 'e' before 's')." },
+                                soundButtons: [{ text: "h", type: "dot" }, { text: "ea", type: "bar" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "ph", type: "bar" }, { text: "o", type: "bar" }, { text: "n", type: "dot" }, { text: "e", type: "silent" }, { text: "s", type: "dot" }],
+                                rule: "合成詞：head / phones，ph 讀 /f/，o_e 為 Magic E（e 不發音 ×）。"
+                            }
+                        ]
+                    },
+                    B: {
+                        name: "Part B · Sentences 句子默寫 (3 題)",
+                        desc: "注意大小寫、雙寫過去式與標點（3 題 · 每題 25 金幣）",
+                        baseCoins: 25,
+                        items: [
+                            {
+                                answer: "Having fun with family is always one of my favourite activities!",
+                                chinese: "與家人一起玩樂總是我最喜愛的活動之一！",
+                                illustration: { emoji: "👨‍👩‍👧‍👦🎉", title: "圖解句子：與家人開懷玩樂", titleEn: "Visual Sentence: Having Fun with Family!", caption: "Having（去 e 加 ing）、always（單寫 l）、favourite（英式拼法有 u）、activities（去 y 變 ies）＋感嘆號！", captionEn: "Check Having, always (one 'l'), British 'favourite', 'activities', and '!' at the end." },
+                                soundButtons: [
+                                    { text: "H", type: "dot" }, { text: "a", type: "dot" }, { text: "v", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "u", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "i", type: "dot" }, { text: "th", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "i(ə)", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "i", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "al", type: "bar" }, { text: "/", type: "slash" }, { text: "w", type: "dot" }, { text: "ay", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "f", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "m", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "a", type: "bar" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "our(ə)", type: "bar" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "c", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "ie", type: "bar" }, { text: "s", type: "dot" }, { text: "!", type: "silent" }
+                                ],
+                                rule: "留意 always（單寫 l）、英式 favourite（有 u）、activities（複數 ies）及句尾感嘆號 ( ! )。"
+                            },
+                            {
+                                answer: "Jack was delighted. His eyes sparkled with excitement.",
+                                chinese: "Jack 非常高興。他的雙眼閃耀著興奮的光芒。",
+                                illustration: { emoji: "🤩✨", title: "圖解句子：Jack 雙眼閃閃發光", titleEn: "Visual Sentence: Jack Was Delighted!", caption: "de / light / ed（ed 讀 /ɪd/）、spar / kled、ex / cite / ment（中間 e 不發音 ×）！", captionEn: "de / light / ed + spar / kled + ex / cite / ment (silent 'e' before 'ment')." },
+                                soundButtons: [
+                                    { text: "J", type: "dot" }, { text: "a", type: "dot" }, { text: "ck", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "a", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "igh", type: "bar" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "e(ɪ)", type: "dot" }, { text: "d", type: "dot" }, { text: ".", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "H", type: "dot" }, { text: "i", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "eye", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "s", type: "dot" }, { text: "p", type: "dot" }, { text: "ar", type: "bar" }, { text: "/", type: "slash" }, { text: "k", type: "dot" }, { text: "le", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "i", type: "dot" }, { text: "th", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "e", type: "dot" }, { text: "x", type: "dot" }, { text: "/", type: "slash" }, { text: "c", type: "dot" }, { text: "i", type: "bar" }, { text: "t", type: "dot" }, { text: "e", type: "silent" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "n", type: "dot" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "兩句組成：delighted 結尾 ed 讀 /ɪd/；excitement 中間的 e 不發音 (×)。"
+                            },
+                            {
+                                answer: "Mandy grinned from ear to ear. She was over the moon.",
+                                chinese: "Mandy 笑得合不攏嘴。她開心極了。",
+                                illustration: { emoji: "😁🌙", title: "圖解句子：笑逐顏開・開心飛上月球", titleEn: "Visual Sentence: Grinned & Over the Moon", caption: "grinned（雙寫 nn + ed 讀 /d/）、from ear to ear（笑得合不攏嘴）、over the moon（欣喜若狂）！", captionEn: "grinned (double 'n' + ed), from ear to ear, over the moon." },
+                                soundButtons: [
+                                    { text: "M", type: "dot" }, { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "g", type: "dot" }, { text: "r", type: "dot" }, { text: "i", type: "dot" }, { text: "nn", type: "bar" }, { text: "ed(d)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "r", type: "dot" }, { text: "o", type: "dot" }, { text: "m", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "ear", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "ear", type: "bar" }, { text: ".", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "Sh", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "a", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "er(ə)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "m", type: "dot" }, { text: "oo", type: "bar" }, { text: "n", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "留意 grinned 雙寫 nn 加 ed（讀濁音 /d/），Mandy 與 She 首字母大寫。"
+                            }
+                        ]
+                    },
+                    C: {
+                        name: "Part C · Verbs 動詞四態表 (5 題)",
+                        desc: "聽讀音填寫 Present / Past / Past Participle / Present Participle（每題 15 金幣）",
+                        baseCoins: 15,
+                        items: [
+                            {
+                                answer: "go, went, gone, going",
+                                forms: ["go", "went", "gone", "going"],
+                                chinese: "動詞變化 #1：去 (go)",
+                                illustration: { emoji: "🚶‍♂️➡️", title: "動詞四態：go → went → gone → going", titleEn: "Verb Table: go / went / gone / going", caption: "gone 尾 e 不發音（×）；going 拆為 go / ing。", captionEn: "go → went → gone (silent 'e') → going (go / ing)." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" }, { text: "w", type: "dot" }, { text: "e", type: "dot" }, { text: "n", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "不規則動詞：go – went – gone – going（gone 字尾 e 不發音 ×）。"
+                            },
+                            {
+                                answer: "get, got, got, getting",
+                                forms: ["get", "got", "got", "getting"],
+                                chinese: "動詞變化 #2：得到 / 變得 (get)",
+                                illustration: { emoji: "🎁🤲", title: "動詞四態：get → got → got → getting", titleEn: "Verb Table: get / got / got / getting", caption: "短元音 CVC 結尾，getting 要雙寫 tt（get / ting）！", captionEn: "CVC short vowel: double the 't' in get / ting!" },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "e", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "e", type: "dot" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "get – got – got – getting，Present Participle 雙寫 tt。"
+                            },
+                            {
+                                answer: "grow, grew, grown, growing",
+                                forms: ["grow", "grew", "grown", "growing"],
+                                chinese: "動詞變化 #3：生長 / 種植 (grow)",
+                                illustration: { emoji: "🌱🌻", title: "動詞四態：grow → grew → grown → growing", titleEn: "Verb Table: grow / grew / grown / growing", caption: "grow（ow 讀 /əʊ/）➔ grew（ew 讀 /uː/）➔ grown ➔ growing。", captionEn: "grow → grew → grown → grow / ing." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "r", type: "dot" }, { text: "ow", type: "bar" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "r", type: "dot" }, { text: "ew", type: "bar" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "r", type: "dot" }, { text: "ow", type: "bar" }, { text: "n", type: "dot" }, { text: " ", type: "space" }, { text: "g", type: "dot" }, { text: "r", type: "dot" }, { text: "ow", type: "bar" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "grow – grew – grown – growing。"
+                            },
+                            {
+                                answer: "hide, hid, hidden, hiding",
+                                forms: ["hide", "hid", "hidden", "hiding"],
+                                chinese: "動詞變化 #4：躲藏 (hide)",
+                                illustration: { emoji: "🙈🌳", title: "動詞四態：hide → hid → hidden → hiding", titleEn: "Verb Table: hide / hid / hidden / hiding", caption: "hide（尾 e 不發音 ×）➔ hid ➔ hidden（雙寫 dd）➔ hiding（去 e 加 ing）！", captionEn: "hide (silent 'e') → hid → hid / den (double 'd') → hid / ing (drop 'e')." },
+                                soundButtons: [{ text: "h", type: "dot" }, { text: "i", type: "bar" }, { text: "d", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "bar" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "hidden 雙寫 dd；hiding 去 e 再加 ing。"
+                            },
+                            {
+                                answer: "know, knew, known, knowing",
+                                forms: ["know", "knew", "known", "knowing"],
+                                chinese: "動詞變化 #5：知道 / 認識 (know)",
+                                illustration: { emoji: "💡🧠", title: "動詞四態：know → knew → known → knowing", titleEn: "Verb Table: know / knew / known / knowing", caption: "四個字開頭都是 kn（k 不發音，kn 合為音線 /n/）！", captionEn: "All four forms start with 'kn' digraph (silent 'k')!" },
+                                soundButtons: [{ text: "kn", type: "bar" }, { text: "ow", type: "bar" }, { text: " ", type: "space" }, { text: "kn", type: "bar" }, { text: "ew", type: "bar" }, { text: " ", type: "space" }, { text: "kn", type: "bar" }, { text: "ow", type: "bar" }, { text: "n", type: "dot" }, { text: " ", type: "space" }, { text: "kn", type: "bar" }, { text: "ow", type: "bar" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "全部以 kn 開頭（k 不發音）：know – knew – known – knowing。"
+                            }
+                        ]
+                    },
+                    D: {
+                        name: "Part D · Paragraphs 美人魚故事背默 (4 幕連環圖)",
+                        desc: "用「四格故事漫畫記憶法」背熟 48 字段落（每幕 25 金幣）",
+                        baseCoins: 25,
+                        storyboard: [
+                            { step: "第 1 幕 · 愛與項鍊", emoji: "👧👧📿❤️", keywords: "Mia & Sara → loved father → wore necklaces", zh: "兩姊妹愛爸爸，一直戴項鍊" },
+                            { step: "第 2 幕 · 掉進湖裡", emoji: "🏞️💔😢", keywords: "One day → necklace broke → fell into lake → upset", zh: "項鍊斷掉入湖，Mia 好傷心" },
+                            { step: "第 3 幕 · 美人魚現身", emoji: "🧜‍♀️✨🔍", keywords: "Suddenly → mermaid appeared → helped find it", zh: "美人魚突然出現幫手找回" },
+                            { step: "第 4 幕 · 水晶手鍊", emoji: "🤿💎🎁", keywords: "Next → dived down → returned with crystal bracelet", zh: "潛水帶回美麗水晶手鍊" }
+                        ],
+                        items: [
+                            {
+                                answer: "Mia and Sara loved their father. They wore their necklaces all the time.",
+                                chinese: "【第 1 幕】Mia 和 Sara 很愛她們的爸爸。她們一直戴著她們的項鍊。",
+                                memoryHooks: ["👧👧 Mia and Sara", "❤️ loved their father", "📿 wore their necklaces", "⏰ all the time"],
+                                illustration: { emoji: "👧👧📿❤️", title: "四格漫畫第 1 幕：兩姊妹與爸爸送的項鍊", titleEn: "Comic Scene 1: Mia, Sara & Their Necklaces", caption: "【背誦口訣】先想「兩個人 (Mia and Sara)」➔ 動作「愛爸爸 (loved their father)」➔ 接著「戴項鍊 (wore their necklaces)」➔ 時間「一直戴著 (all the time)」！", captionEn: "Memory Chain: Who (Mia and Sara) → Action (loved their father) → Habit (wore their necklaces all the time)." },
+                                soundButtons: [
+                                    { text: "M", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "S", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "r", type: "dot" }, { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "l", type: "dot" }, { text: "o", type: "dot" }, { text: "ve", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "eir", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "th", type: "bar" }, { text: "er(ə)", type: "bar" }, { text: ".", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "Th", type: "bar" }, { text: "ey", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "ore", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "eir", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "n", type: "dot" }, { text: "e", type: "dot" }, { text: "ck", type: "bar" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "c", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "al", type: "bar" }, { text: "l", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "i", type: "bar" }, { text: "m", type: "dot" }, { text: "e", type: "silent" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：兩句都用了「她們的 their」；兩條項鍊所以 necklaces 加 s。"
+                            },
+                            {
+                                answer: "One day, Mia's necklace broke and fell into a lake. She was very upset.",
+                                altAnswers: ["One day, Mia’s necklace broke and fell into a lake. She was very upset."],
+                                chinese: "【第 2 幕】有一天，Mia 的項鍊斷了並掉進湖裡。她非常難過。",
+                                memoryHooks: ["📅 One day,", "💔 Mia's necklace broke", "🏞️ and fell into a lake.", "😢 She was very upset."],
+                                illustration: { emoji: "🏞️💔😢", title: "四格漫畫第 2 幕：項鍊斷掉進湖裡好難過", titleEn: "Comic Scene 2: Necklace Broke & Fell into a Lake", caption: "【背誦口訣】故事轉折「有一天 (One day,)」➔ 發生意外兩連擊：「斷了 (broke) ＋ 掉進湖 (fell into a lake)」➔ 心情「非常難過 (very upset)」！", captionEn: "Memory Chain: Time (One day,) → Two actions (broke and fell into a lake) → Feeling (She was very upset)." },
+                                soundButtons: [
+                                    { text: "O", type: "dot" }, { text: "n", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "ay", type: "bar" }, { text: ",", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "M", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "a", type: "dot" }, { text: "'", type: "silent" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "n", type: "dot" }, { text: "e", type: "dot" }, { text: "ck", type: "bar" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "a", type: "dot" }, { text: "ce", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "r", type: "dot" }, { text: "o", type: "bar" }, { text: "k", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "e", type: "dot" }, { text: "ll", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "i", type: "dot" }, { text: "n", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "l", type: "dot" }, { text: "a", type: "bar" }, { text: "k", type: "dot" }, { text: "e", type: "silent" }, { text: ".", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "Sh", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "a", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "v", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "r", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "u", type: "dot" }, { text: "p", type: "dot" }, { text: "/", type: "slash" }, { text: "s", type: "dot" }, { text: "e", type: "dot" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：One day, 逗號；只有 Mia 一條項鍊所以 necklace 單數（不加 s）。"
+                            },
+                            {
+                                answer: "Suddenly, a mermaid appeared and helped her find it.",
+                                chinese: "【第 3 幕】突然，一條美人魚出現並幫她找到了項鍊。",
+                                memoryHooks: ["⚡ Suddenly,", "🧜‍♀️ a mermaid appeared", "🤝 and helped her find it."],
+                                illustration: { emoji: "🧜‍♀️✨🔍", title: "四格漫畫第 3 幕：美人魚突然出現幫忙", titleEn: "Comic Scene 3: A Mermaid Appeared", caption: "【背誦口訣】驚喜連接詞「突然 (Suddenly,)」➔ 角色登場「一條美人魚出現 (a mermaid appeared)」➔ 幫忙做什麼「幫她找到它 (and helped her find it)」！", captionEn: "Memory Chain: Connector (Suddenly,) → Character (a mermaid appeared) → Action (helped her find it)." },
+                                soundButtons: [
+                                    { text: "S", type: "dot" }, { text: "u", type: "dot" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "n", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "y", type: "dot" }, { text: ",", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "m", type: "dot" }, { text: "er", type: "bar" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "ai", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "p", type: "dot" }, { text: "/", type: "slash" }, { text: "p", type: "dot" }, { text: "ear", type: "bar" }, { text: "ed", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "e", type: "dot" }, { text: "l", type: "dot" }, { text: "p", type: "dot" }, { text: "ed(t)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "er", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "i", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：Suddenly, 雙寫 dd + 逗號；appeared 雙寫 pp；it 代表掉進湖的項鍊。"
+                            },
+                            {
+                                answer: "Next, the mermaid dived down and returned with a beautiful crystal bracelet.",
+                                chinese: "【第 4 幕】接著，美人魚潛下去並帶著一條美麗的水晶手鍊回來。",
+                                memoryHooks: ["➡️ Next,", "🧜‍♀️ the mermaid dived down", "⬆️ and returned with", "💎 a beautiful crystal bracelet."],
+                                illustration: { emoji: "🤿💎🎁", title: "四格漫畫第 4 幕：潛水帶回美麗水晶手鍊", titleEn: "Comic Scene 4: A Beautiful Crystal Bracelet", caption: "【背誦口訣】順序連接詞「接著 (Next,)」➔ 一潛一浮兩個動作：「潛下去 (dived down) ＋ 帶著回來 (returned with)」➔ 寶物「一條美麗的水晶手鍊 (a beautiful crystal bracelet)」！", captionEn: "Memory Chain: Next, → dived down & returned with → a beautiful crystal bracelet." },
+                                soundButtons: [
+                                    { text: "N", type: "dot" }, { text: "e", type: "dot" }, { text: "x", type: "dot" }, { text: "t", type: "dot" }, { text: ",", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "m", type: "dot" }, { text: "er", type: "bar" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "ai", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "i", type: "bar" }, { text: "ve", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "ow", type: "bar" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "r", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "ur", type: "bar" }, { text: "n", type: "dot" }, { text: "ed(d)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "i", type: "dot" }, { text: "th", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "eau", type: "bar" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "f", type: "dot" }, { text: "u", type: "dot" }, { text: "l", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "c", type: "dot" }, { text: "r", type: "dot" }, { text: "y", type: "dot" }, { text: "s", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "al", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "r", type: "dot" }, { text: "a", type: "bar" }, { text: "ce", type: "bar" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "e", type: "dot" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：前面出現過美人魚，這裡改用 the mermaid；crystal（y）+ bracelet。"
+                            }
+                        ]
+                    }
+                }
+            },
+            5: {
+                title: "P.5 Dictation 5 · Holidays & Travel",
+                parts: {
+                    A: {
+                        name: "Part A · Target Vocabulary 目標詞彙 (10 題)",
+                        desc: "點選字母積木拼出旅遊活動詞彙（10 題 · 每題 10 金幣）",
+                        baseCoins: 10,
+                        items: [
+                            {
+                                answer: "meet relatives",
+                                chinese: "探望親戚",
+                                illustration: { emoji: "👨‍👩‍👧‍👦🤝", title: "圖解記憶：與親戚團聚", titleEn: "Visual Memory: Meeting Relatives", caption: "meet（ee 長音）+ re / la / tives（三音節加 s）。", captionEn: "meet ('ee' digraph) + re / la / tives (three syllables + s)." },
+                                soundButtons: [{ text: "m", type: "dot" }, { text: "ee", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "ve", type: "bar" }, { text: "s", type: "dot" }],
+                                rule: "relatives 拆為 re / la / tives，字尾加 s。"
+                            },
+                            {
+                                answer: "buy souvenirs",
+                                chinese: "買紀念品",
+                                illustration: { emoji: "🛍️🗽", title: "圖解記憶：旅遊買手信紀念品", titleEn: "Visual Memory: Buying Souvenirs", caption: "buy（uy 音線）+ sou / ve / nirs（ou 音線、ir 音線、加 s）。", captionEn: "buy + sou / ve / nirs (notice 'ou' in the first syllable and 'ir' in the last)." },
+                                soundButtons: [{ text: "b", type: "dot" }, { text: "uy", type: "bar" }, { text: " ", type: "space" }, { text: "s", type: "dot" }, { text: "ou", type: "bar" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "/", type: "slash" }, { text: "n", type: "dot" }, { text: "ir", type: "bar" }, { text: "s", type: "dot" }],
+                                rule: "souvenirs 拆為 sou / ve / nirs，e 輕讀 Schwa /ə/，字尾加 s。"
+                            },
+                            {
+                                answer: "send postcards",
+                                chinese: "寄明信片",
+                                illustration: { emoji: "📮🏞️", title: "圖解記憶：寄出旅遊明信片", titleEn: "Visual Memory: Sending Postcards", caption: "send + post / cards（ar 音線，複數加 s）。", captionEn: "send + post / cards ('ar' digraph + plural 's')." },
+                                soundButtons: [{ text: "s", type: "dot" }, { text: "e", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "p", type: "dot" }, { text: "o", type: "dot" }, { text: "s", type: "dot" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "c", type: "dot" }, { text: "ar", type: "bar" }, { text: "d", type: "dot" }, { text: "s", type: "dot" }],
+                                rule: "postcards 為合成詞 post / cards，字尾加 s。"
+                            },
+                            {
+                                answer: "eat local food",
+                                chinese: "品嚐地道美食",
+                                illustration: { emoji: "🍜😋", title: "圖解記憶：吃當地特色食物", titleEn: "Visual Memory: Eating Local Food", caption: "eat（ea 音線）+ lo / cal（al 音線）+ food（oo 音線）。", captionEn: "eat + lo / cal + food." },
+                                soundButtons: [{ text: "ea", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "l", type: "dot" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "c", type: "dot" }, { text: "al", type: "bar" }, { text: " ", type: "space" }, { text: "f", type: "dot" }, { text: "oo", type: "bar" }, { text: "d", type: "dot" }],
+                                rule: "local 拆為 lo / cal，字尾為 al。"
+                            },
+                            {
+                                answer: "do some sightseeing",
+                                chinese: "去觀光遊覽",
+                                illustration: { emoji: "🗺️🏛️", title: "圖解記憶：四處觀光看風景", titleEn: "Visual Memory: Doing Some Sightseeing", caption: "some（尾 e 不發音 ×）+ sight / see / ing（igh 音線 + ee 音線 + ing 音線）！", captionEn: "some (silent 'e') + sight / see / ing ('igh' + 'ee' + 'ing')." },
+                                soundButtons: [{ text: "d", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" }, { text: "s", type: "dot" }, { text: "o", type: "dot" }, { text: "m", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" }, { text: "s", type: "dot" }, { text: "igh", type: "bar" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "s", type: "dot" }, { text: "ee", type: "bar" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "sightseeing 拆為 sight / see / ing；some 尾 e 不發音 (×)。"
+                            },
+                            {
+                                answer: "eat sushi",
+                                chinese: "吃壽司",
+                                illustration: { emoji: "🍣🥢", title: "圖解記憶：吃日本壽司", titleEn: "Visual Memory: Eating Sushi", caption: "eat（ea 音線）+ su / shi（sh 音線）。", captionEn: "eat + su / shi (two syllables: su / shi)." },
+                                soundButtons: [{ text: "ea", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "s", type: "dot" }, { text: "u", type: "dot" }, { text: "/", type: "slash" }, { text: "sh", type: "bar" }, { text: "i", type: "dot" }],
+                                rule: "sushi 拆為 su / shi，sh 讀 /ʃ/。"
+                            },
+                            {
+                                answer: "go skiing",
+                                chinese: "去滑雪",
+                                illustration: { emoji: "⛷️❄️", title: "圖解記憶：在雪山滑雪", titleEn: "Visual Memory: Go Skiing", caption: "ski + ing = skiing（中間有兩個 ii：ski / ing）！", captionEn: "ski + ing = ski / ing (keep both 'i's!)." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" }, { text: "s", type: "dot" }, { text: "k", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "特別留意 skiing 中間有兩個 i（ski / ing）！"
+                            },
+                            {
+                                answer: "go on a boat trip",
+                                chinese: "乘船遊覽",
+                                illustration: { emoji: "⛵🌊", title: "圖解記憶：出海乘船遊覽", titleEn: "Visual Memory: Going on a Boat Trip", caption: "go on a boat（oa 音線）trip。", captionEn: "go on a boat ('oa' digraph) trip." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" }, { text: "a", type: "dot" }, { text: " ", type: "space" }, { text: "b", type: "dot" }, { text: "oa", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "t", type: "dot" }, { text: "r", type: "dot" }, { text: "i", type: "dot" }, { text: "p", type: "dot" }],
+                                rule: "boat 中間為 oa 長音，trip 為四音素 t-r-i-p。"
+                            },
+                            {
+                                answer: "take photos",
+                                chinese: "拍照",
+                                illustration: { emoji: "📸✌️", title: "圖解記憶：舉起相機拍照", titleEn: "Visual Memory: Taking Photos", caption: "take（尾 e 不發音 ×）+ pho / tos（ph 讀 /f/，複數直接加 s，不加 e）！", captionEn: "take (silent 'e') + pho / tos ('ph' says /f/, add 's' directly)." },
+                                soundButtons: [{ text: "t", type: "dot" }, { text: "a", type: "bar" }, { text: "k", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" }, { text: "ph", type: "bar" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: "s", type: "dot" }],
+                                rule: "take 尾 e 不發音 (×)；photos 開頭為 ph，複數直接加 s。"
+                            },
+                            {
+                                answer: "go on the rides",
+                                chinese: "玩機動遊戲",
+                                illustration: { emoji: "🎢🎡", title: "圖解記憶：主題樂園玩機動遊戲", titleEn: "Visual Memory: Going on the Rides", caption: "go on the rides（Magic E i_e，尾 e 不發音 ×，加 s）。", captionEn: "go on the rides (Magic E i_e, silent 'e' before 's')." },
+                                soundButtons: [{ text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" }, { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "i", type: "bar" }, { text: "d", type: "dot" }, { text: "e", type: "silent" }, { text: "s", type: "dot" }],
+                                rule: "rides 為 Magic E（i_e 讀 /aɪ/，字尾 e 不發音 ×）。"
+                            }
+                        ]
+                    },
+                    B: {
+                        name: "Part B · Sentences 句子默寫 (3 題)",
+                        desc: "注意撇號、連字號 T-shirt 與副詞拼寫（3 題 · 每題 25 金幣）",
+                        baseCoins: 25,
+                        items: [
+                            {
+                                answer: "I learnt that I should be nice to others.",
+                                chinese: "我學會了我應該友善對待別人。",
+                                illustration: { emoji: "🤝💖", title: "圖解句子：學會友善待人", titleEn: "Visual Sentence: Be Nice to Others", caption: "learnt（ear 音線）、should（sh + oul + d）、nice（ce 音線）、oth / ers（er 輕讀 /ə/）。", captionEn: "learnt + should + nice + oth / ers." },
+                                soundButtons: [
+                                    { text: "I", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "l", type: "dot" }, { text: "ear", type: "bar" }, { text: "n", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "a", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "I", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "sh", type: "bar" }, { text: "oul", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "n", type: "dot" }, { text: "i", type: "bar" }, { text: "ce", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "th", type: "bar" }, { text: "er(ə)", type: "bar" }, { text: "s", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "留意英式過去式 learnt 與 should 中的 oul。"
+                            },
+                            {
+                                answer: "I couldn't take my eyes off the beautiful T-shirt.",
+                                altAnswers: ["I couldn’t take my eyes off the beautiful T-shirt."],
+                                chinese: "我的目光無法從那件漂亮的 T 恤移開。",
+                                illustration: { emoji: "😍👕", title: "圖解句子：目光離不開漂亮 T 恤", titleEn: "Visual Sentence: Couldn't Take My Eyes Off the T-shirt", caption: "couldn't（撇號）、off（雙寫 ff）、beautiful（b-eau-ti-ful）、T-shirt（大寫 T 加連字號 -shirt）！", captionEn: "couldn't (apostrophe), off (double 'f'), beau / ti / ful, T-shirt (capital T + hyphen)." },
+                                soundButtons: [
+                                    { text: "I", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "c", type: "dot" }, { text: "oul", type: "bar" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "n", type: "dot" }, { text: "'", type: "silent" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "a", type: "bar" }, { text: "k", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "m", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "eye", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "ff", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "eau", type: "bar" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "f", type: "dot" }, { text: "u", type: "dot" }, { text: "l", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "T", type: "dot" }, { text: "-", type: "silent" }, { text: "sh", type: "bar" }, { text: "ir", type: "bar" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "留意 couldn't 撇號、off 雙寫 ff、beautiful（eau）及大寫 T-shirt。"
+                            },
+                            {
+                                answer: "Immediately, he broke out in a cold sweat.",
+                                chinese: "他立刻冒出一身冷汗。",
+                                illustration: { emoji: "😰💦", title: "圖解句子：嚇得立刻冒冷汗", titleEn: "Visual Sentence: Broke Out in a Cold Sweat", caption: "Im / me / di / ate / ly（雙寫 mm + 尾 e 不發音 × + 逗號）、broke（尾 e 不發音 ×）、sweat（ea 讀短音 /e/）！", captionEn: "Im / me / di / ate / ly, (double 'm' + comma), broke (silent 'e'), sweat ('ea' says /e/)." },
+                                soundButtons: [
+                                    { text: "I", type: "dot" }, { text: "m", type: "dot" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "a", type: "bar" }, { text: "t", type: "dot" }, { text: "e", type: "silent" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "y", type: "dot" }, { text: ",", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "r", type: "dot" }, { text: "o", type: "bar" }, { text: "k", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "ou", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "i", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "c", type: "dot" }, { text: "o", type: "dot" }, { text: "l", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "s", type: "dot" }, { text: "w", type: "dot" }, { text: "ea", type: "bar" }, { text: "t", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "重點難字：Immediately（雙寫 mm + 保留 e 再加 ly + 逗號）。"
+                            }
+                        ]
+                    },
+                    C: {
+                        name: "Part C · Verbs 動詞四態表 (5 題)",
+                        desc: "聽讀音填寫 Present / Past / Past Participle / Present Participle（每題 15 金幣）",
+                        baseCoins: 15,
+                        items: [
+                            {
+                                answer: "cut, cut, cut, cutting",
+                                forms: ["cut", "cut", "cut", "cutting"],
+                                chinese: "動詞變化 #1：切 / 剪 (cut)",
+                                illustration: { emoji: "✂️📄", title: "動詞四態：cut → cut → cut → cutting", titleEn: "Verb Table: cut / cut / cut / cutting", caption: "前三態同形，cut / ting 雙寫 tt！", captionEn: "cut – cut – cut – cut / ting (double 't')." },
+                                soundButtons: [{ text: "c", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "c", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "c", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "c", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "cut – cut – cut – cutting（雙寫 tt）。"
+                            },
+                            {
+                                answer: "hit, hit, hit, hitting",
+                                forms: ["hit", "hit", "hit", "hitting"],
+                                chinese: "動詞變化 #2：擊打 / 撞 (hit)",
+                                illustration: { emoji: "⚾💥", title: "動詞四態：hit → hit → hit → hitting", titleEn: "Verb Table: hit / hit / hit / hitting", caption: "前三態同形，hit / ting 雙寫 tt！", captionEn: "hit – hit – hit – hit / ting (double 't')." },
+                                soundButtons: [{ text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "hit – hit – hit – hitting（雙寫 tt）。"
+                            },
+                            {
+                                answer: "hurt, hurt, hurt, hurting",
+                                forms: ["hurt", "hurt", "hurt", "hurting"],
+                                chinese: "動詞變化 #3：受傷 / 痛 (hurt)",
+                                illustration: { emoji: "🤕🩹", title: "動詞四態：hurt → hurt → hurt → hurting", titleEn: "Verb Table: hurt / hurt / hurt / hurting", caption: "ur 音線（長音 /ɜː/），hurt / ing 直接加 ing（不雙寫）！", captionEn: "hurt ('ur' digraph) – hurt – hurt – hurt / ing (do NOT double 't')." },
+                                soundButtons: [{ text: "h", type: "dot" }, { text: "ur", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "ur", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "ur", type: "bar" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "h", type: "dot" }, { text: "ur", type: "bar" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "hurt – hurt – hurt – hurting（ur 為雙字母音線，直接加 ing）。"
+                            },
+                            {
+                                answer: "put, put, put, putting",
+                                forms: ["put", "put", "put", "putting"],
+                                chinese: "動詞變化 #4：放 (put)",
+                                illustration: { emoji: "📥📦", title: "動詞四態：put → put → put → putting", titleEn: "Verb Table: put / put / put / putting", caption: "前三態同形，put / ting 雙寫 tt！", captionEn: "put – put – put – put / ting (double 't')." },
+                                soundButtons: [{ text: "p", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "p", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "p", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" }, { text: "p", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "t", type: "dot" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "put – put – put – putting（雙寫 tt）。"
+                            },
+                            {
+                                answer: "read, read, read, reading",
+                                forms: ["read", "read", "read", "reading"],
+                                chinese: "動詞變化 #5：閱讀 (read)",
+                                illustration: { emoji: "📖🤓", title: "動詞四態：read → read → read → reading", titleEn: "Verb Table: read / read / read / reading", caption: "前三態拼法全都是 r-e-a-d（現在式讀 /iː/，過去式與過去分詞讀 /e/），加上 read / ing！", captionEn: "Same spelling 'read' for the first three forms, plus read / ing!" },
+                                soundButtons: [{ text: "r", type: "dot" }, { text: "ea", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "ea", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "ea", type: "bar" }, { text: "d", type: "dot" }, { text: " ", type: "space" }, { text: "r", type: "dot" }, { text: "ea", type: "bar" }, { text: "d", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }],
+                                rule: "read – read – read – reading（同形異音，拼法皆為 read）。"
+                            }
+                        ]
+                    },
+                    D: {
+                        name: "Part D · Paragraphs 遊學與假期背默 (4 幕連環圖)",
+                        desc: "用「四格故事漫畫記憶法」背熟兩段短文（每幕 25 金幣）",
+                        baseCoins: 25,
+                        storyboard: [
+                            { step: "第 1 幕 · 英國遊學", emoji: "✈️🇬🇧🎁", keywords: "Dan → study tour to England → Mum asked → pack present", zh: "Dan 去英國遊學，媽媽叫他包禮物" },
+                            { step: "第 2 幕 · 貪玩打機", emoji: "🎮😅🚫", keywords: "However, → kept playing online games", zh: "然而他一直玩網上遊戲" },
+                            { step: "第 3 幕 · 假期方式", emoji: "🏖️🗓️🌍", keywords: "Everybody loves holidays → spend in different ways", zh: "人人都愛假期但度過方式不同" },
+                            { step: "第 4 幕 · 留港玩樂", emoji: "🇭🇰🎡😄", keywords: "never travelled outside HK → lots of fun things", zh: "從未離港因香港有很多好玩的事" }
+                        ],
+                        items: [
+                            {
+                                answer: "Dan was going on a study tour to England. Mum asked him to pack a present for his host family.",
+                                chinese: "【第 1 幕】Dan 正要去英國參加遊學團。媽媽叫他打包一份禮物送給他的寄宿家庭。",
+                                memoryHooks: ["👦 Dan was going on", "✈️ a study tour to England.", "👩 Mum asked him", "🎁 to pack a present for his host family."],
+                                illustration: { emoji: "✈️🇬🇧🎁", title: "四格漫畫第 1 幕：Dan 準備去英國遊學", titleEn: "Comic Scene 1: Dan Going on a Study Tour to England", caption: "【背誦口訣】先想「主角去哪裡 (Dan was going on a study tour to England)」➔ 再想「媽媽吩咐做什麼 (Mum asked him to pack a present for his host family)」！", captionEn: "Memory Chain: Trip (Dan was going on a study tour to England) → Mum's task (Mum asked him to pack a present for his host family)." },
+                                soundButtons: [
+                                    { text: "D", type: "dot" }, { text: "a", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "a", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "g", type: "dot" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "s", type: "dot" }, { text: "t", type: "dot" }, { text: "u", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "our", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "E", type: "dot" }, { text: "ng", type: "bar" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "a(ə)", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: ".", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "M", type: "dot" }, { text: "u", type: "dot" }, { text: "m", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "s", type: "dot" }, { text: "k", type: "dot" }, { text: "ed(t)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "m", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "p", type: "dot" }, { text: "a", type: "dot" }, { text: "ck", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "p", type: "dot" }, { text: "r", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "s", type: "dot" }, { text: "e(ə)", type: "dot" }, { text: "n", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "or", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "i", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "o", type: "dot" }, { text: "s", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "m", type: "dot" }, { text: "i(ə)", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "y", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：Dan、England、Mum 首字母大寫；asked 結尾 ed 讀清音 /t/。"
+                            },
+                            {
+                                answer: "However, he kept playing online games.",
+                                chinese: "【第 2 幕】然而，他卻一直玩網上遊戲。",
+                                memoryHooks: ["🔄 However,", "👦 he kept playing", "🎮 online games."],
+                                illustration: { emoji: "🎮😅🚫", title: "四格漫畫第 2 幕：沉迷玩網上遊戲", titleEn: "Comic Scene 2: Kept Playing Online Games", caption: "【背誦口訣】轉折連接詞「然而 (However,)」➔ 動作「一直玩 (he kept playing)」➔ 玩什麼「網上遊戲 (online games)」！", captionEn: "Memory Chain: Contrast (However,) → Continuous action (he kept playing) → Object (online games)." },
+                                soundButtons: [
+                                    { text: "H", type: "dot" }, { text: "ow", type: "bar" }, { text: "/", type: "slash" }, { text: "e", type: "dot" }, { text: "v", type: "dot" }, { text: "/", type: "slash" }, { text: "er(ə)", type: "bar" }, { text: ",", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "k", type: "dot" }, { text: "e", type: "dot" }, { text: "p", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "p", type: "dot" }, { text: "l", type: "dot" }, { text: "ay", type: "bar" }, { text: "/", type: "slash" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "i", type: "bar" }, { text: "n", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "g", type: "dot" }, { text: "a", type: "bar" }, { text: "m", type: "dot" }, { text: "e", type: "silent" }, { text: "s", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：However, 後面要加逗號；kept + V-ing（kept playing）。"
+                            },
+                            {
+                                answer: "Everybody loves holidays but we spend them in different ways.",
+                                chinese: "【第 3 幕】每個人都喜歡假期，但我們用不同的方式度過。",
+                                memoryHooks: ["👨‍👩‍👧‍👦 Everybody loves holidays", "⚖️ but we spend them", "🗺️ in different ways."],
+                                illustration: { emoji: "🏖️🗓️🌍", title: "四格漫畫第 3 幕：每個人用不同方式度假", titleEn: "Comic Scene 3: Spend Holidays in Different Ways", caption: "【背誦口訣】前半句「人人都愛假期 (Everybody loves holidays)」➔ 轉折「但我們度過它們 (but we spend them)」➔ 方式「用不同方式 (in different ways)」！", captionEn: "Memory Chain: Fact (Everybody loves holidays) → Contrast (but we spend them) → How (in different ways)." },
+                                soundButtons: [
+                                    { text: "E", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "er", type: "bar" }, { text: "/", type: "slash" }, { text: "y", type: "dot" }, { text: "/", type: "slash" }, { text: "b", type: "dot" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "y", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "l", type: "dot" }, { text: "o", type: "dot" }, { text: "ve", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "o", type: "dot" }, { text: "/", type: "slash" }, { text: "l", type: "dot" }, { text: "i", type: "dot" }, { text: "/", type: "slash" }, { text: "d", type: "dot" }, { text: "ay", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "u", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "e", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "s", type: "dot" }, { text: "p", type: "dot" }, { text: "e", type: "dot" }, { text: "n", type: "dot" }, { text: "d", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "e", type: "dot" }, { text: "m", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "i", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "i", type: "dot" }, { text: "f", type: "dot" }, { text: "/", type: "slash" }, { text: "f", type: "dot" }, { text: "er(ə)", type: "bar" }, { text: "e", type: "dot" }, { text: "n", type: "dot" }, { text: "t", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "w", type: "dot" }, { text: "ay", type: "bar" }, { text: "s", type: "dot" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：Everybody 視為單數，所以 loves 加 s；them 代表 holidays。"
+                            },
+                            {
+                                answer: "I have never travelled outside Hong Kong because there are lots of fun things to do there.",
+                                chinese: "【第 4 幕】我從未到香港以外的地方旅遊，因為這裡有很多有趣的事情可以做。",
+                                memoryHooks: ["🙅‍♂️ I have never travelled", "🇭🇰 outside Hong Kong", "💡 because there are", "🎢 lots of fun things to do there."],
+                                illustration: { emoji: "🇭🇰🎡😄", title: "四格漫畫第 4 幕：香港有很多好玩的事", titleEn: "Comic Scene 4: Fun Things to Do in Hong Kong", caption: "【背誦口訣】經歷「我從未旅遊 (I have never travelled)」➔ 地點「在香港以外 (outside Hong Kong)」➔ 原因「因為那裡有很多好玩的事可做 (because there are lots of fun things to do there)」！", captionEn: "Memory Chain: Experience (I have never travelled outside Hong Kong) → Reason (because there are lots of fun things to do there)." },
+                                soundButtons: [
+                                    { text: "I", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "h", type: "dot" }, { text: "a", type: "dot" }, { text: "ve", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "n", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "er(ə)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "r", type: "dot" }, { text: "a", type: "dot" }, { text: "/", type: "slash" }, { text: "v", type: "dot" }, { text: "e", type: "dot" }, { text: "ll", type: "bar" }, { text: "ed(d)", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "ou", type: "bar" }, { text: "t", type: "dot" }, { text: "/", type: "slash" }, { text: "s", type: "dot" }, { text: "i", type: "bar" }, { text: "d", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "H", type: "dot" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "g", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "K", type: "dot" }, { text: "o", type: "dot" }, { text: "n", type: "dot" }, { text: "g", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "b", type: "dot" }, { text: "e", type: "dot" }, { text: "/", type: "slash" }, { text: "c", type: "dot" }, { text: "au", type: "bar" }, { text: "s", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "ere", type: "bar" }, { text: " ", type: "space" },
+                                    { text: "a", type: "dot" }, { text: "r", type: "dot" }, { text: "e", type: "silent" }, { text: " ", type: "space" },
+                                    { text: "l", type: "dot" }, { text: "o", type: "dot" }, { text: "t", type: "dot" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "o", type: "dot" }, { text: "f", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "f", type: "dot" }, { text: "u", type: "dot" }, { text: "n", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "i", type: "dot" }, { text: "ng", type: "bar" }, { text: "s", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "t", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "d", type: "dot" }, { text: "o", type: "dot" }, { text: " ", type: "space" },
+                                    { text: "th", type: "bar" }, { text: "ere", type: "bar" }, { text: ".", type: "silent" }
+                                ],
+                                rule: "背誦提示：英式拼法 travelled（雙寫 ll）；句首 there are，句尾 there 代表香港。"
+                            }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // ================= 2. British RP 50 音素資料庫 =================
+        const PHONICS_VOWELS = [
+            { id: 'v1', ipa: '/æ/', graphemes: ['a'], examples: ['sat', 'happy', 'sad', 'angry'], defaultFile: 'a_new.mp4', tip: '嘴巴張大向兩側拉開，舌尖抵下齒齦，短促有力發 /æ/！', keys: ['a', 'a_new', 'ae', 'sat'] },
+            { id: 'v2', ipa: '/e/', graphemes: ['e', 'ea', 'ie'], examples: ['egg', 'rest', 'bread', 'friend'], defaultFile: 'e.mp4', tip: '雙唇微開約一指寬，嘴角微向兩側，短音 /e/。', keys: ['e', 'e_2', 'eh', 'egg'] },
+            { id: 'v3', ipa: '/ɪ/', graphemes: ['i', 'y', 'ui'], examples: ['sit', 'thirsty', 'biscuits', 'Lily'], defaultFile: 'i.mp4', tip: '嘴唇微扁放鬆，舌前部抬高，短促清脆發 /ɪ/。', keys: ['i', 'i_2', 'ih', 'sit'] },
+            { id: 'v4', ipa: '/ɒ/', graphemes: ['o', 'a'], examples: ['hot', 'stop', 'from', 'watch'], defaultFile: 'o.mp4', tip: '雙唇收圓張開，舌後部壓低，短促發 /ɒ/。', keys: ['o', 'hot', 'stop'] },
+            { id: 'v5', ipa: '/ʌ/', graphemes: ['u', 'o'], examples: ['cup', 'bus', 'hungry', 'some'], defaultFile: 'u.mp4', tip: '嘴巴自然微張，舌身平放放鬆，短音 /ʌ/。', keys: ['u', 'u_2', 'uh', 'cup'] },
+            { id: 'v6', ipa: '/ʊ/', graphemes: ['oo', 'u', 'oul'], examples: ['book', 'foot', 'put', 'look'], defaultFile: 'u-oo-oul.mp4', tip: '雙唇微收圓但不必太緊，短促發 /ʊ/。', keys: ['u-oo-oul', 'book', 'foot'] },
+            { id: 'v7', ipa: '/iː/', graphemes: ['ee', 'ea', 'e_e', 'y'], examples: ['bee', 'eat', 'read', 'feel'], defaultFile: 'ee-ea-y-e.mp4', tip: '嘴角向兩旁拉開像微笑，長音拉長發 /iː/！', keys: ['ee-ea-y-e', 'ee', 'ea'] },
+            { id: 'v8', ipa: '/eɪ/', graphemes: ['ai', 'ay', 'a_e', 'a'], examples: ['rain', 'may', 'take', 'day'], defaultFile: 'a-ai-ay-a_e.mp4', tip: '雙元音：由 /e/ 平滑滑向 /ɪ/，嘴角漸向兩側展開。', keys: ['a-ai-ay-a_e', 'ai', 'ay'] },
+            { id: 'v9', ipa: '/əʊ/', graphemes: ['oa', 'ow', 'o_e', 'oe', 'o'], examples: ['boat', 'home', 'goes', 'open'], defaultFile: 'o-oa-ow-o_e.mp4', tip: '雙元音：由中央音 /ə/ 滑向收圓的 /ʊ/。', keys: ['o-oa-ow-o_e', 'oa', 'ow'] },
+            { id: 'v10', ipa: '/aɪ/', graphemes: ['igh', 'ie', 'i_e', 'y'], examples: ['night', 'by', 'my', 'wife'], defaultFile: 'igh.mp4', tip: '雙元音：由張大的 /a/ 滑向微笑的 /ɪ/。', keys: ['igh', 'ie', 'night'] },
+            { id: 'v11', ipa: '/juː/', graphemes: ['u_e', 'ew', 'ue', 'u'], examples: ['cute', 'new', 'you', 'music'], defaultFile: 'u, u_e, ew.mp4', tip: '先發輕快的 /j/，雙唇隨即向前嘟圓拉長發 /uː/。', keys: ['u, u_e, ew', 'ju', 'you'] },
+            { id: 'v12', ipa: '/uː/', graphemes: ['oo', 'ew', 'ue', 'u_e', 'ui'], examples: ['moon', 'school', 'cartoon', 'juice'], defaultFile: 'oo-ew-ue-u_e.mp4', tip: '雙唇向前嘟起成小圓孔，長音穩定發 /uː/。', keys: ['oo-ew-ue-u_e', 'oo-ew-ue-u_e (1)', 'oo'] },
+            { id: 'v13', ipa: '/ɑː/', graphemes: ['ar', 'a'], examples: ['car', 'cartoon', 'park', 'after'], defaultFile: 'ar-a.mp4', tip: '嘴巴自然張大，舌後部放低，長音發 /ɑː/（英式不捲舌）。', keys: ['ar-a', 'ar', 'car'] },
+            { id: 'v14', ipa: '/ɜː/', graphemes: ['ir', 'er', 'ur', 'ear', 'or'], examples: ['bird', 'thirsty', 'her', 'nurse'], defaultFile: 'ir-er-ear-ur-or.mp4', tip: '雙唇微扁放鬆，舌中部抬起，長音發 /ɜː/（英式不捲舌）。', keys: ['ir-er-ear-ur-or', 'ir', 'er', 'ur'] },
+            { id: 'v15', ipa: '/ɔː/', graphemes: ['or', 'au', 'aw', 'al', 'ore'], examples: ['fork', 'walk', 'talk', 'bored'], defaultFile: 'or-au-aw-al-ore.mp4', tip: '雙唇收圓向前突出，長音發 /ɔː/。', keys: ['or-au-aw-al-ore', 'or', 'aw', 'al'] },
+            { id: 'v16', ipa: '/ɔɪ/', graphemes: ['oi', 'oy'], examples: ['coin', 'boy', 'toy', 'joy'], defaultFile: 'oi-oy.mp4', tip: '雙元音：由圓唇 /ɔ/ 滑向扁唇 /ɪ/。', keys: ['oi-oy', 'oi', 'oy'] },
+            { id: 'v17', ipa: '/aʊ/', graphemes: ['ou', 'ow'], examples: ['cow', 'house', 'proud', 'Hau'], defaultFile: 'ow-ou.mp4', tip: '雙元音：由大開口 /a/ 滑向收圓的 /ʊ/。', keys: ['ow-ou', 'ou', 'ow'] },
+            { id: 'v18', ipa: '/ɪə/', graphemes: ['ear', 'eer', 'ere'], examples: ['ear', 'hear', 'near', 'here'], defaultFile: 'ear .mp4', tip: '雙元音：由微笑 /ɪ/ 滑向放鬆中央音 /ə/。', keys: ['ear', 'eer'] },
+            { id: 'v19', ipa: '/eə/', graphemes: ['air', 'are', 'ear', 'ere'], examples: ['chair', 'care', 'bear', 'where'], defaultFile: 'air-ear-are-ere.mp4', tip: '雙元音：由半開 /e/ 滑向放鬆中央音 /ə/。', keys: ['air-ear-are-ere', 'air', 'are'] },
+            { id: 'v20', ipa: '/ʊə/', graphemes: ['ure', 'oor', 'our'], examples: ['pure', 'sure', 'poor', 'tour'], defaultFile: 'ure.mp4', tip: '雙元音：由圓唇 /ʊ/ 滑向放鬆中央音 /ə/。', keys: ['ure', 'oor'] },
+            { id: 'v21', ipa: '/ə/', graphemes: ['a', 'e', 'o', 'er'], examples: ['open', 'postman', 'after', 'station'], defaultFile: 'schwa.mp4', tip: '懶惰央元音 Schwa：嘴巴完全放鬆輕輕發出極短的 /ə/。', keys: ['schwa', 'uh'] },
+            { id: 'v22', ipa: '/aɪə/', graphemes: ['ire'], examples: ['fire', 'tired', 'wire', 'hire'], defaultFile: 'ire.mp4', tip: '三合元音：/a/ ➔ /ɪ/ ➔ 放鬆收尾 /ə/。', keys: ['ire', 'fire'] },
+            { id: 'v23', ipa: '/aʊə/', graphemes: ['our', 'ower'], examples: ['sour', 'flower', 'hour', 'shower'], defaultFile: 'our.mp4', tip: '三合元音：/a/ ➔ /ʊ/ ➔ 放鬆收尾 /ə/。', keys: ['our', 'ower'] },
+            { id: 'v24', ipa: '/əl/', graphemes: ['al', 'el', 'le'], examples: ['hospital', 'camel', 'apple', 'table'], defaultFile: 'el, al.mp4', tip: '弱音 /ə/ 接舌尖抵上齒齦的 Dark L /l/。', keys: ['el, al', 'al', 'le'] }
+        ];
+
+        const PHONICS_CONSONANTS = [
+            { id: 'c1', ipa: '/p/', graphemes: ['p', 'pp'], examples: ['pen', 'open', 'postman', 'happy'], defaultFile: 'p.mp4', keys: ['p', 'pp'] },
+            { id: 'c2', ipa: '/b/', graphemes: ['b', 'bb'], examples: ['bus', 'biscuits', 'by', 'bored'], defaultFile: 'b.mp4', keys: ['b', 'bb'] },
+            { id: 'c3', ipa: '/t/', graphemes: ['t', 'tt'], examples: ['take', 'tired', 'foot', 'rest'], defaultFile: 't.mp4', keys: ['t', 'tt'] },
+            { id: 'c4', ipa: '/d/', graphemes: ['d', 'dd'], examples: ['day', 'sad', 'mad', 'read'], defaultFile: 'd.mp4', keys: ['d', 'dd'] },
+            { id: 'c5', ipa: '/k/', graphemes: ['c', 'k', 'ck', 'ch'], examples: ['cartoon', 'take', 'school', 'comics'], defaultFile: 'ck.mp4', keys: ['c', 'k', 'ck'] },
+            { id: 'c6', ipa: '/g/', graphemes: ['g', 'gg'], examples: ['give', 'going', 'get', 'angry'], defaultFile: 'g.mp4', keys: ['g', 'gg'] },
+            { id: 'c7', ipa: '/f/', graphemes: ['f', 'ff', 'ph'], examples: ['foot', 'feel', 'after', 'wife'], defaultFile: 'ph-f-ff.mp4', keys: ['f', 'ff', 'ph-f-ff'] },
+            { id: 'c8', ipa: '/v/', graphemes: ['v', 've'], examples: ['very', 'give', 'van', 'visit'], defaultFile: 'v.mp4', keys: ['v', 've'] },
+            { id: 'c9', ipa: '/s/', graphemes: ['s', 'ss', 'c', 'ce', 'se'], examples: ['sad', 'some', 'once', 'house'], defaultFile: 'c-ce-s-se-ss.mp4', keys: ['s', 's-1', 'ss', 'c-ce-s-se-ss'] },
+            { id: 'c10', ipa: '/z/', graphemes: ['z', 'zz', 's'], examples: ['zoo', 'buzz', 'goes', 'friends'], defaultFile: 'zz.mp4', keys: ['z', 'zz'] },
+            { id: 'c11', ipa: '/θ/', graphemes: ['th (清音)'], examples: ['thirsty', 'thank', 'thin', 'three'], defaultFile: 'th_unvoiced.mp4', keys: ['th_unvoiced', 'th'] },
+            { id: 'c12', ipa: '/ð/', graphemes: ['th (濁音)'], examples: ['them', 'with', 'this', 'mother'], defaultFile: 'th_voiced.mp4', keys: ['th_voiced'] },
+            { id: 'c13', ipa: '/ʃ/', graphemes: ['sh', 'ti', 'ci'], examples: ['shop', 'she', 'station', 'fish'], defaultFile: 'sh-ci-ti.mp4', keys: ['sh', 'sh-ci-ti'] },
+            { id: 'c14', ipa: '/ʒ/', graphemes: ['s', 'si'], examples: ['treasure', 'television', 'measure'], defaultFile: 's-si.mp4', keys: ['s-si', 'zh'] },
+            { id: 'c15', ipa: '/tʃ/', graphemes: ['ch', 'tch'], examples: ['watch', 'much', 'chair', 'cheese'], defaultFile: 'ch_new.mp4', keys: ['ch_new', 'ch_new (1)', 'ch', 'tch'] },
+            { id: 'c16', ipa: '/dʒ/', graphemes: ['j', 'g', 'ge', 'dge'], examples: ['juice', 'jump', 'orange', 'bridge'], defaultFile: 'j-dge-ge-g.mp4', keys: ['j', 'j-dge-ge-g', 'j-dge-ge-g_2'] },
+            { id: 'c17', ipa: '/h/', graphemes: ['h'], examples: ['happy', 'home', 'housewife', 'hospital'], defaultFile: 'h.mp4', keys: ['h'] },
+            { id: 'c18', ipa: '/m/', graphemes: ['m', 'mm'], examples: ['may', 'mad', 'postman', 'home'], defaultFile: 'm.mp4', keys: ['m', 'mm'] },
+            { id: 'c19', ipa: '/n/', graphemes: ['n', 'nn'], examples: ['no', 'open', 'postman', 'friends'], defaultFile: 'n_new.mp4', keys: ['n_new', 'n', 'nn'] },
+            { id: 'c20', ipa: '/ŋ/', graphemes: ['ng', 'n(k)'], examples: ['going', 'hungry', 'angry', 'drink'], defaultFile: 'ng.mp4', keys: ['ng', 'nk'] },
+            { id: 'c21', ipa: '/l/', graphemes: ['l', 'll'], examples: ['Lily', 'laugh', 'all', 'school'], defaultFile: 'll.mp4', keys: ['l', 'll'] },
+            { id: 'c22', ipa: '/r/', graphemes: ['r', 'rr', 'wr'], examples: ['rest', 'read', 'friends', 'write'], defaultFile: 'r-rr-wr.mp4', keys: ['r', 'r-rr-wr'] },
+            { id: 'c23', ipa: '/w/', graphemes: ['w', 'wh'], examples: ['watch', 'walk', 'when', 'where'], defaultFile: 'wh.mp4', keys: ['w', 'wh'] },
+            { id: 'c24', ipa: '/j/', graphemes: ['y'], examples: ['you', 'yes', 'yellow', 'yawn'], defaultFile: 'y_new.mp4', keys: ['y_new', 'y'] },
+            { id: 'c25', ipa: '/ks/', graphemes: ['x'], examples: ['box', 'six', 'fox', 'taxi'], defaultFile: 'x.mp4', keys: ['x'] },
+            { id: 'c26', ipa: '/kw/', graphemes: ['qu'], examples: ['queen', 'quick', 'quiet', 'quack'], defaultFile: 'qu.mp4', keys: ['qu'] }
+        ];
+
+        const OCEAN_PETS = [
+            { id: 'dolphin', name: '小海豚', emoji: '🐬', cost: 20 },
+            { id: 'turtle', name: '大海龜', emoji: '🐢', cost: 35 },
+            { id: 'clownfish', name: '小丑魚', emoji: '🐠', cost: 50 },
+            { id: 'octopus', name: '小章魚', emoji: '🐙', cost: 70 },
+            { id: 'penguin', name: '小企鵝', emoji: '🐧', cost: 90 },
+            { id: 'seal', name: '海豹寶寶', emoji: '🦭', cost: 120 },
+            { id: 'whale', name: '藍鯨王子', emoji: '🐳', cost: 160 },
+            { id: 'shark', name: '微笑鯊魚', emoji: '🦈', cost: 220 }
+        ];
+
+        const OCEAN_FOODS = [
+            { id: 'seaweed', name: '香脆海藻片', emoji: '🌿', cost: 5, happy: 10, desc: '健康海藻小零食' },
+            { id: 'shrimp', name: '鮮甜小蝦米', emoji: '🦐', cost: 10, happy: 22, desc: '海豚和海龜最愛' },
+            { id: 'shellcake', name: '貝殼小餅乾', emoji: '🐚', cost: 15, happy: 35, desc: '香噴噴海底點心' },
+            { id: 'coralfeast', name: '彩虹珊瑚大餐', emoji: '🍱', cost: 25, happy: 65, desc: '超級豪華營養餐' }
+        ];
+
+        // ================= 3. 遊戲全域狀態與 Google Sheets 同步 =================
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzrV3oaelJy9Vn_f4rspcffP8th7idn47Q_wG91H-K619PGASIEUOIupdbFcALl_67N/exec";
+
+        const state = {
+            student: null,
+            hintMode: 'full', // 'full' | 'visual_only' | 'none'
+            tempHintUsed: false,
+            currentDict: 4,
+            currentPart: 'A',
+            shopTab: 'pets',
+            qIndex: 0,
+            partCorrectCount: 0,
+            tilePool: [],
+            selectedTileIndices: [],
+            mouthVideos: {},
+            activeMouthPhonemeId: null,
+            gasUrl: localStorage.getItem('p5_dict_gas_url') || DEFAULT_GAS_URL,
+            cloudRecords: []
+        };
+
+        // ================= 4. 登入、本地儲存與 HUD 更新 =================
+        function handleLogin() {
+            const cls = document.getElementById('loginClass').value;
+            const rawName = document.getElementById('loginName').value.trim();
+            const errEl = document.getElementById('loginError');
+
+            if (!rawName) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const storageKey = `p5_ocean_student_${cls}_${rawName.toLowerCase()}`;
+            const saved = localStorage.getItem(storageKey);
+
+            if (saved) {
+                state.student = JSON.parse(saved);
+                if (!state.student.foodBag) state.student.foodBag = {};
+                if (typeof state.student.happiness !== 'number') state.student.happiness = 0;
+            } else {
+                state.student = {
+                    class: cls,
+                    name: rawName,
+                    coins: 0,
+                    score: 0,
+                    pets: [],
+                    foodBag: {},
+                    happiness: 0,
+                    completed: {}
+                };
+                saveStudent();
+            }
+
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('lobbyView').classList.remove('hidden');
+            document.getElementById('hudBar').classList.remove('hidden');
+            document.getElementById('hudBar').classList.add('flex');
+
+            updateHud();
+            selectDictation(state.currentDict);
+            renderAquarium();
+        }
+
+        function saveStudent() {
+            if (!state.student) return;
+            const storageKey = `p5_ocean_student_${state.student.class}_${state.student.name.toLowerCase()}`;
+            localStorage.setItem(storageKey, JSON.stringify(state.student));
+        }
+
+        function logoutStudent() {
+            state.student = null;
+            document.getElementById('lobbyView').classList.add('hidden');
+            document.getElementById('arenaView').classList.add('hidden');
+            document.getElementById('hudBar').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('loginName').value = '';
+        }
+
+        function updateHud() {
+            if (!state.student) return;
+            document.getElementById('hudStudentBadge').textContent = `${state.student.class} · ${state.student.name}`;
+            document.getElementById('hudCoins').textContent = state.student.coins;
+            document.getElementById('hudScore').textContent = state.student.score;
+        }
+
+        // ================= 5. 挑戰模式切換 =================
+        function setHintMode(mode) {
+            state.hintMode = mode;
+            const btnFull = document.getElementById('modeHintBtn');
+            const btnNoDots = document.getElementById('modeNoDotsBtn');
+            const btnNone = document.getElementById('modeNoHintBtn');
+            const desc = document.getElementById('modeDescText');
+
+            btnFull.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50/50 text-left flex items-center gap-2.5";
+            btnNoDots.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-teal-50/50 text-left flex items-center gap-2.5";
+            btnNone.className = "btn-3d p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50/50 text-left flex items-center gap-2.5";
+
+            if (mode === 'full') {
+                btnFull.className = "btn-3d p-3 rounded-2xl border-3 border-sky-500 bg-sky-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「全提示模式」：同時顯示情境漫畫記憶卡、關鍵字與 Sound Buttons（1.0x 金幣）。";
+            } else if (mode === 'visual_only') {
+                btnNoDots.className = "btn-3d p-3 rounded-2xl border-3 border-teal-500 bg-teal-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「純圖像記憶模式」：只顯示情境漫畫與記憶口訣，隱藏 Sound Dots（1.0x 金幣）。";
+            } else {
+                btnNone.className = "btn-3d p-3 rounded-2xl border-3 border-amber-500 bg-amber-50 text-left flex items-center gap-2.5";
+                desc.textContent = "目前為「無提示背默模式」：隱藏所有文字與提示，挑戰純記憶背默（答對享 1.2x 金幣與積分！）。";
+            }
+        }
+
+        // ================= 6. 大廳關卡、水族館與食物商店渲染 =================
+        function selectDictation(dictNum) {
+            state.currentDict = dictNum;
+            const t4 = document.getElementById('tabDict4');
+            const t5 = document.getElementById('tabDict5');
+            if (dictNum === 4) {
+                t4.className = "px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm bg-sky-600 text-white shadow transition";
+                t5.className = "px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm text-sky-800 hover:bg-white/60 transition";
+            } else {
+                t5.className = "px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm bg-sky-600 text-white shadow transition";
+                t4.className = "px-4 py-1.5 rounded-lg font-black text-xs sm:text-sm text-sky-800 hover:bg-white/60 transition";
+            }
+
+            const dictObj = DICTATION_DATA[dictNum];
+            const grid = document.getElementById('missionCardsGrid');
+            grid.innerHTML = '';
+
+            ['A', 'B', 'C', 'D'].forEach(partKey => {
+                const part = dictObj.parts[partKey];
+                const doneKey = `p5_d${dictNum}_${partKey}`;
+                const isDone = state.student && state.student.completed[doneKey];
+                const card = document.createElement('div');
+                card.className = "bg-gradient-to-br from-white to-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-sky-400 transition";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-black px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800">Part ${partKey}</span>
+                            ${isDone ? '<span class="text-xs font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">✅ 已完成</span>' : '<span class="text-xs font-bold text-slate-400">準備挑戰中</span>'}
+                        </div>
+                        <h3 class="font-black text-sky-950 text-sm sm:text-base">${part.name}</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">${part.desc}</p>
+                    </div>
+                    <button onclick="startMission('${partKey}')" class="btn-3d w-full bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-black text-sm py-2.5 rounded-xl">
+                        開始挑戰 Start Part ${partKey} 🎯
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function switchShopTab(tab) {
+            state.shopTab = tab;
+            const tabPets = document.getElementById('shopTabPets');
+            const tabFood = document.getElementById('shopTabFood');
+            const petGrid = document.getElementById('petShopGrid');
+            const foodSec = document.getElementById('foodShopSection');
+
+            if (tab === 'pets') {
+                tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow";
+                tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-100 text-amber-900 hover:bg-amber-200 transition";
+                petGrid.classList.remove('hidden');
+                foodSec.classList.add('hidden');
+            } else {
+                tabFood.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-amber-500 text-white shadow";
+                tabPets.className = "px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-100 text-sky-900 hover:bg-sky-200 transition";
+                petGrid.classList.add('hidden');
+                foodSec.classList.remove('hidden');
+            }
+        }
+
+        function renderAquarium(animateEat = false) {
+            if (!state.student) return;
+            const owned = state.student.pets || [];
+            const bag = state.student.foodBag || {};
+            const happy = state.student.happiness || 0;
+
+            document.getElementById('petCountBadge').textContent = `已擁有 ${owned.length} / ${OCEAN_PETS.length} 隻`;
+            document.getElementById('happinessBadge').textContent = `❤️ 開心度 ${happy}`;
+
+            const tank = document.getElementById('aquariumTank');
+            if (owned.length === 0) {
+                tank.innerHTML = `<span class="text-xs font-bold text-sky-700">水族館正在籌備中，快點賺金幣領養第一位海洋小夥伴吧！</span>`;
+            } else {
+                tank.innerHTML = owned.map(pid => {
+                    const p = OCEAN_PETS.find(x => x.id === pid);
+                    return p ? `<div class="flex flex-col items-center bg-white/90 px-3.5 py-2 rounded-2xl shadow-sm ${animateEat ? 'animate-eat border-2 border-pink-400' : 'animate-float'}"><span class="text-3xl sm:text-4xl">${p.emoji}</span><span class="text-[11px] font-black text-sky-900 mt-0.5">${p.name}</span></div>` : '';
+                }).join('');
+            }
+
+            const shop = document.getElementById('petShopGrid');
+            shop.innerHTML = OCEAN_PETS.map(p => {
+                const hasPet = owned.includes(p.id);
+                const canAfford = state.student.coins >= p.cost;
+                return `
+                    <div class="border-2 ${hasPet ? 'border-emerald-300 bg-emerald-50/60' : 'border-sky-100 bg-white'} rounded-2xl p-2.5 text-center flex flex-col items-center justify-between">
+                        <div class="text-3xl mb-1">${p.emoji}</div>
+                        <div class="text-xs font-black text-slate-800">${p.name}</div>
+                        ${hasPet
+                            ? `<span class="mt-1.5 text-[11px] font-black text-emerald-600">已領養 ✓</span>`
+                            : `<button onclick="buyPet('${p.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">🪙 ${p.cost}</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+
+            const bagWrap = document.getElementById('foodBagItems');
+            const bagKeys = Object.keys(bag).filter(k => bag[k] > 0);
+            if (bagKeys.length === 0) {
+                bagWrap.innerHTML = `<span class="text-xs font-bold text-slate-400">選購食物中，快在下方挑選吧！</span>`;
+            } else {
+                bagWrap.innerHTML = bagKeys.map(fid => {
+                    const f = OCEAN_FOODS.find(x => x.id === fid);
+                    if (!f) return '';
+                    return `
+                        <button onclick="feedPets('${fid}')" class="btn-3d bg-white hover:bg-pink-50 border-2 border-amber-300 px-2.5 py-1 rounded-xl text-xs font-black text-amber-950 flex items-center gap-1">
+                            <span>${f.emoji}</span><span>${f.name} ×${bag[fid]}</span><span class="text-pink-600">(餵食!)</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const foodGrid = document.getElementById('foodShopGrid');
+            foodGrid.innerHTML = OCEAN_FOODS.map(f => {
+                const canAfford = state.student.coins >= f.cost;
+                return `
+                    <div class="border-2 border-amber-200 bg-white rounded-2xl p-2.5 text-center flex flex-col items-center justify-between">
+                        <div class="text-3xl mb-0.5">${f.emoji}</div>
+                        <div class="text-xs font-black text-slate-800">${f.name}</div>
+                        <div class="text-[10px] font-bold text-slate-500">${f.desc} (+${f.happy}❤️)</div>
+                        <button onclick="buyFood('${f.id}')" ${canAfford ? '' : 'disabled'} class="mt-1.5 w-full py-1 rounded-xl text-xs font-black ${canAfford ? 'btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                            購買 🪙 ${f.cost}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showFeedingToast(msg) {
+            const toast = document.getElementById('feedingToast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._feedToastTimer);
+            window._feedToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function buyPet(petId) {
+            const pet = OCEAN_PETS.find(p => p.id === petId);
+            if (!pet || !state.student) return;
+            if (state.student.pets.includes(petId) || state.student.coins < pet.cost) return;
+            state.student.coins -= pet.cost;
+            state.student.pets.push(petId);
+            saveStudent();
+            updateHud();
+            renderAquarium(true);
+            showFeedingToast(`🎉 成功領養了「${pet.emoji} ${pet.name}」！快買些美食餵牠吧！`);
+        }
+
+        function buyFood(foodId) {
+            const food = OCEAN_FOODS.find(f => f.id === foodId);
+            if (!food || !state.student || state.student.coins < food.cost) return;
+            state.student.coins -= food.cost;
+            if (!state.student.foodBag) state.student.foodBag = {};
+            state.student.foodBag[foodId] = (state.student.foodBag[foodId] || 0) + 1;
+            saveStudent();
+            updateHud();
+            renderAquarium(false);
+            showFeedingToast(`🛍️ 購買了「${food.emoji} ${food.name}」！點擊上方飼料背包即可餵食寵物！`);
+        }
+
+        function feedPets(foodId) {
+            const food = OCEAN_FOODS.find(f => f.id === foodId);
+            if (!food || !state.student) return;
+            if (!state.student.pets || state.student.pets.length === 0) {
+                showFeedingToast(`⚠️ 水族館裡還在等待第一位海洋寵物喔！先去「🐬 領養海洋寵物」領養一隻吧！`);
+                return;
+            }
+            if (!state.student.foodBag || !state.student.foodBag[foodId]) return;
+
+            state.student.foodBag[foodId]--;
+            state.student.happiness = (state.student.happiness || 0) + food.happy;
+            saveStudent();
+            renderAquarium(true);
+            showFeedingToast(`😋 海洋寵物們開心地吃掉了「${food.emoji} ${food.name}」，開心度 +${food.happy} ❤️！`);
+        }
+
+        // ================= 7. 默書作答引擎 =================
+        function startMission(partKey) {
+            state.currentPart = partKey;
+            state.qIndex = 0;
+            state.partCorrectCount = 0;
+            document.getElementById('lobbyView').classList.add('hidden');
+            document.getElementById('arenaView').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function backToLobby() {
+            stopAllAudio();
+            document.getElementById('arenaView').classList.add('hidden');
+            document.getElementById('lobbyView').classList.remove('hidden');
+            selectDictation(state.currentDict);
+            renderAquarium();
+        }
+
+        function buildShuffledLetterPool(answerStr) {
+            const chars = answerStr.split('');
+            const distractors = ['a', 'e', 'i', 'o', 'u', 's', 't', 'r', 'n', 'l', 'c', 'h'];
+            const extraCount = Math.min(5, Math.max(3, Math.floor(chars.length * 0.35)));
+            const pool = [...chars];
+            for (let i = 0; i < extraCount; i++) {
+                const randChar = distractors[Math.floor(Math.random() * distractors.length)];
+                pool.push(randChar);
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool;
+        }
+
+        function renderQuestion(keepTempHint = false) {
+            if (!keepTempHint) {
+                state.tempHintUsed = false;
+            }
+            const dictObj = DICTATION_DATA[state.currentDict];
+            const partObj = dictObj.parts[state.currentPart];
+            const item = partObj.items[state.qIndex];
+
+            document.getElementById('arenaMissionTitle').textContent = `P.5 Dictation ${state.currentDict} · Part ${state.currentPart}`;
+            const modePill = document.getElementById('arenaModePill');
+            if (state.hintMode === 'full') {
+                modePill.textContent = "🌱 全提示 (1.0x)";
+                modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700";
+            } else if (state.hintMode === 'visual_only') {
+                modePill.textContent = "🖼️ 純圖像無音點 (1.0x)";
+                modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-teal-100 text-teal-800";
+            } else {
+                modePill.textContent = "🏆 無提示背默 (1.2x)";
+                modePill.className = "ml-1.5 text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+            }
+
+            document.getElementById('arenaProgressText').textContent = `第 ${state.qIndex + 1} / ${partObj.items.length} 題`;
+            document.getElementById('feedbackBanner').classList.add('hidden');
+            document.getElementById('checkAnswerBtn').classList.remove('hidden');
+            document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+            const isNoHintMode = state.hintMode === 'none';
+            const showHintsNow = !isNoHintMode || state.tempHintUsed;
+            const showSoundDotsNow = state.hintMode === 'full';
+            const hintBox = document.getElementById('phonicsHintBox');
+            const sosWrap = document.getElementById('sosHintWrapper');
+            const storyboardBar = document.getElementById('partDStoryboardBar');
+
+            // Part D 四格漫畫背誦地圖
+            if (state.currentPart === 'D' && partObj.storyboard) {
+                storyboardBar.classList.remove('hidden');
+                document.getElementById('storyboardPanels').innerHTML = partObj.storyboard.map((panel, idx) => {
+                    const isCurrent = idx === state.qIndex;
+                    return `
+                        <div class="p-2.5 rounded-xl border-2 transition ${isCurrent ? 'border-indigo-500 bg-white shadow-md scale-[1.02]' : 'border-indigo-100 bg-white/70 opacity-85'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isCurrent ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-800'}">${panel.step}</span>
+                                <span class="text-lg">${panel.emoji}</span>
+                            </div>
+                            <div class="text-[11px] font-black text-slate-800">${panel.zh}</div>
+                            ${showHintsNow ? `<div class="text-[10px] font-bold text-indigo-700 mt-0.5 leading-tight">${panel.keywords}</div>` : `<div class="text-[10px] font-bold text-slate-400 mt-0.5">（背默挑戰中：靠畫面回憶英文！）</div>`}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                storyboardBar.classList.add('hidden');
+            }
+
+            if (isNoHintMode && !state.tempHintUsed) {
+                sosWrap.classList.remove('hidden');
+            } else {
+                sosWrap.classList.add('hidden');
+            }
+
+            if (showHintsNow) {
+                hintBox.classList.remove('hidden');
+                document.getElementById('hintChineseMean').textContent = item.chinese ? `中文：${item.chinese}` : '';
+
+                const illuCard = document.getElementById('visualIllustrationCard');
+                if (item.illustration) {
+                    illuCard.classList.remove('hidden');
+                    document.getElementById('visualSceneEmoji').textContent = item.illustration.emoji;
+                    document.getElementById('visualTitle').textContent = item.illustration.title;
+                    document.getElementById('visualTitleEn').textContent = item.illustration.titleEn || '';
+                    document.getElementById('visualCaption').textContent = item.illustration.caption;
+                    document.getElementById('visualCaptionEn').textContent = item.illustration.captionEn || '';
+                } else {
+                    illuCard.classList.add('hidden');
+                }
+
+                // Part D 記憶連鎖密碼條
+                const hookBox = document.getElementById('memoryHookBox');
+                if (item.memoryHooks && item.memoryHooks.length > 0) {
+                    hookBox.classList.remove('hidden');
+                    document.getElementById('memoryHookChain').innerHTML = item.memoryHooks.map((h, i) => `
+                        <span class="bg-white border border-indigo-300 text-indigo-900 px-2.5 py-1 rounded-lg shadow-2xs">${h}</span>
+                        ${i < item.memoryHooks.length - 1 ? '<span class="text-indigo-400">➔</span>' : ''}
+                    `).join('');
+                } else {
+                    hookBox.classList.add('hidden');
+                }
+
+                if (showSoundDotsNow && item.soundButtons) {
+                    const words = [];
+                    let currentWord = [];
+                    item.soundButtons.forEach(sb => {
+                        if (sb.type === 'space') {
+                            if (currentWord.length > 0) {
+                                words.push(currentWord);
+                                currentWord = [];
+                            }
+                        } else {
+                            currentWord.push(sb);
+                        }
+                    });
+                    if (currentWord.length > 0) words.push(currentWord);
+
+                    document.getElementById('soundButtonsVisual').innerHTML = words.map(wordGroup => {
+                        const wordInnerHtml = wordGroup.map(sb => {
+                            if (sb.type === 'slash') return `<span class="text-sky-400 font-black text-base px-0.5">/</span>`;
+                            let mark = `<span class="sound-dot"></span>`;
+                            if (sb.type === 'bar') mark = `<span class="sound-bar"></span>`;
+                            if (sb.type === 'silent') mark = `<span class="sound-silent">×</span>`;
+                            return `<div class="inline-flex flex-col items-center bg-white border border-amber-300 px-1.5 sm:px-2 py-1 rounded-xl shadow-xs"><span class="font-black text-sm sm:text-base text-slate-800 leading-none">${sb.text}</span>${mark}</div>`;
+                        }).join('');
+                        return `<div class="inline-flex flex-nowrap items-center gap-1 mx-1 my-0.5">${wordInnerHtml}</div>`;
+                    }).join('');
+                    document.getElementById('soundButtonsVisual').classList.remove('hidden');
+                } else {
+                    document.getElementById('soundButtonsVisual').innerHTML = '';
+                    document.getElementById('soundButtonsVisual').classList.add('hidden');
+                }
+
+                document.getElementById('hintRuleText').textContent = item.rule || '';
+            } else {
+                hintBox.classList.add('hidden');
+            }
+
+            const workArea = document.getElementById('interactiveWorkArea');
+
+            if (state.currentPart === 'A') {
+                document.getElementById('questionInstruction').textContent = "請聽讀音，點選下方單個字母積木（含間隔）拼出完整詞彙：";
+                state.tilePool = buildShuffledLetterPool(item.answer);
+                state.selectedTileIndices = [];
+
+                workArea.innerHTML = `
+                    <div id="tileAnswerSlot" class="min-h-[64px] bg-sky-50/90 border-3 border-dashed border-sky-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-1.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-400">點選下方字母積木拼合 Tap letter tiles below...</span>
+                    </div>
+                    <div id="tilePoolGrid" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+                    <div class="flex items-center justify-center gap-2 pt-1">
+                        <button onclick="backspaceTile()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs px-3.5 py-2 rounded-xl">⌫ 刪除一格 Backspace</button>
+                        <button onclick="resetTiles()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs px-3.5 py-2 rounded-xl">🔄 全部重選 Reset</button>
+                    </div>
+                `;
+                renderLetterTiles();
+            } else if (state.currentPart === 'C') {
+                document.getElementById('questionInstruction').textContent = "請聽讀音，在表格中填入該動詞的四種形態（Present / Past / Past Participle / Present Participle）：";
+                const labels = ["1. Present 現在式", "2. Past 過去式", "3. Past Participle 過去分詞", "4. Present Participle 現在分詞"];
+                workArea.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${labels.map((lbl, idx) => `
+                            <div class="bg-sky-50/80 p-3 rounded-2xl border-2 border-sky-200">
+                                <label class="block text-xs font-black text-sky-900 mb-1">${lbl}</label>
+                                <input id="verbInput_${idx}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                    onkeydown="if(event.key==='Enter') checkCurrentAnswer()"
+                                    placeholder="${showHintsNow ? item.forms[idx][0] + '_'.repeat(item.forms[idx].length - 1) : '輸入動詞...'}"
+                                    class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-white font-black text-lg text-center text-slate-800 focus:outline-none focus:border-sky-600">
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                setTimeout(() => {
+                    const inp = document.getElementById('verbInput_0');
+                    if (inp) inp.focus();
+                }, 80);
+            } else {
+                // Part B 或 Part D（背誦段落）
+                document.getElementById('questionInstruction').textContent = state.currentPart === 'B'
+                    ? "請聽讀音，在下方輸入完整英文句子（留意大小寫、雙寫過去式與標點）："
+                    : "看著上方四格漫畫畫面與記憶連鎖詞，背默出這一幕的完整英文句子：";
+
+                const firstLettersHint = showHintsNow
+                    ? `<p class="text-xs font-bold text-sky-700 mb-1.5">首字母記憶提示：${item.answer.split(' ').map(w => w[0] + '_'.repeat(Math.max(0, w.length - 1))).join(' ')}</p>`
+                    : '';
+
+                workArea.innerHTML = `
+                    <div>
+                        ${firstLettersHint}
+                        <textarea id="textDictInput" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkCurrentAnswer(); }"
+                            placeholder="${state.currentPart === 'B' ? '在此輸入完整英文句子...' : '看著四格漫畫畫面，背默出這一幕的句子...'}"
+                            class="w-full px-4 py-3 rounded-2xl border-3 border-sky-300 focus:border-sky-600 focus:outline-none text-base sm:text-lg font-black text-slate-800 text-center bg-white shadow-inner"></textarea>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const inp = document.getElementById('textDictInput');
+                    if (inp) inp.focus();
+                }, 80);
+            }
+
+            setTimeout(() => playCurrentAudio(1.0), 250);
+        }
+
+        function activateTempHint() {
+            state.tempHintUsed = true;
+            const prevInput = document.getElementById('textDictInput') ? document.getElementById('textDictInput').value : null;
+            const prevTiles = [...state.selectedTileIndices];
+            const prevPool = [...state.tilePool];
+            const prevVerbs = [0, 1, 2, 3].map(i => {
+                const el = document.getElementById(`verbInput_${i}`);
+                return el ? el.value : '';
+            });
+
+            renderQuestion(true);
+
+            if (state.currentPart === 'A' && prevPool.length > 0) {
+                state.tilePool = prevPool;
+                state.selectedTileIndices = prevTiles;
+                renderLetterTiles();
+            } else if (prevInput !== null && document.getElementById('textDictInput')) {
+                document.getElementById('textDictInput').value = prevInput;
+            } else if (state.currentPart === 'C') {
+                [0, 1, 2, 3].forEach(i => {
+                    const el = document.getElementById(`verbInput_${i}`);
+                    if (el) el.value = prevVerbs[i] || '';
+                });
+            }
+        }
+
+        function renderLetterTiles() {
+            const slot = document.getElementById('tileAnswerSlot');
+            const grid = document.getElementById('tilePoolGrid');
+            if (!slot || !grid) return;
+
+            if (state.selectedTileIndices.length === 0) {
+                slot.innerHTML = `<span class="text-xs sm:text-sm font-bold text-slate-400">點選下方字母積木拼合 Tap letter tiles below...</span>`;
+            } else {
+                slot.innerHTML = state.selectedTileIndices.map((poolIdx, pos) => {
+                    const ch = state.tilePool[poolIdx];
+                    const display = ch === ' ' ? '␣' : ch;
+                    return `<button onclick="removeTileAt(${pos})" class="letter-tile px-3 py-2 rounded-xl font-black text-lg sm:text-xl text-sky-900 bg-sky-100 border-sky-400">${display}</button>`;
+                }).join('');
+            }
+
+            grid.innerHTML = state.tilePool.map((ch, idx) => {
+                const isUsed = state.selectedTileIndices.includes(idx);
+                const display = ch === ' ' ? '␣ 間隔' : ch;
+                return `<button onclick="pickTile(${idx})" class="letter-tile ${isUsed ? 'used' : ''} px-3.5 py-2.5 rounded-2xl font-black text-lg sm:text-xl text-slate-800">${display}</button>`;
+            }).join('');
+        }
+
+        function pickTile(poolIdx) {
+            if (state.selectedTileIndices.includes(poolIdx)) return;
+            state.selectedTileIndices.push(poolIdx);
+            renderLetterTiles();
+        }
+
+        function removeTileAt(pos) {
+            state.selectedTileIndices.splice(pos, 1);
+            renderLetterTiles();
+        }
+
+        function backspaceTile() {
+            state.selectedTileIndices.pop();
+            renderLetterTiles();
+        }
+
+        function resetTiles() {
+            state.selectedTileIndices = [];
+            renderLetterTiles();
+        }
+
+        // ================= 8. 英式 RP AI 女真人語音朗讀 =================
+        let currentCloudAudio = null;
+
+        function stopAllAudio() {
+            if (currentCloudAudio) {
+                currentCloudAudio.pause();
+                currentCloudAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function getBestBritishFemaleVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            const ukVoices = voices.filter(v =>
+                v.lang && (v.lang.toLowerCase() === 'en-gb' || v.lang.toLowerCase().startsWith('en_gb') || v.lang.toLowerCase().includes('gb'))
+            );
+
+            const preferredFemaleKeywords = [
+                'google uk english female',
+                'libby',
+                'sonia',
+                'maisie',
+                'serena',
+                'kate',
+                'stephanie',
+                'hazel',
+                'susan',
+                'fiona',
+                'martha',
+                'female',
+                'natural'
+            ];
+
+            for (const kw of preferredFemaleKeywords) {
+                const match = ukVoices.find(v => {
+                    const n = v.name.toLowerCase();
+                    if (n.includes('male') && !n.includes('female')) return false;
+                    if (n.includes('daniel') || n.includes('ryan') || n.includes('george') || n.includes('arthur') || n.includes('oliver')) return false;
+                    return n.includes(kw);
+                });
+                if (match) return match;
+            }
+            return null;
+        }
+
+        function speakFallbackLocal(text, rate = 1.0) {
+            if (!('speechSynthesis' in window)) return false;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                const ukFemaleVoice = getBestBritishFemaleVoice();
+                if (ukFemaleVoice) {
+                    utter.voice = ukFemaleVoice;
+                    utter.lang = ukFemaleVoice.lang || 'en-GB';
+                } else {
+                    utter.lang = 'en-GB';
+                    utter.pitch = 1.15;
+                }
+                utter.rate = rate;
+                utter.volume = 1.0;
+                window.speechSynthesis.speak(utter);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function speakBritishText(text, rate = 1.0) {
+            stopAllAudio();
+            const badge = document.getElementById('activeVoiceBadge');
+            const ukFemaleVoice = getBestBritishFemaleVoice();
+
+            if (ukFemaleVoice) {
+                if (badge) {
+                    badge.textContent = `👩‍🏫 英式 AI 女真人發聲 · ${ukFemaleVoice.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '').split(' ')[0]}`;
+                }
+                speakFallbackLocal(text, rate);
+                return;
+            }
+
+            let fallbackTriggered = false;
+            const triggerLocalFallback = () => {
+                if (fallbackTriggered) return;
+                fallbackTriggered = true;
+                if (badge) {
+                    badge.textContent = "🔊 本機英式語音 (en-GB)";
+                }
+                speakFallbackLocal(text, rate);
+            };
+
+            const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-GB&q=${encodeURIComponent(text)}`;
+            const audio = new Audio();
+            audio.referrerPolicy = "no-referrer";
+            audio.src = ttsUrl;
+            audio.playbackRate = rate;
+            currentCloudAudio = audio;
+
+            if (badge) {
+                badge.textContent = "👩‍🏫 英式 AI 女真人發聲 · UK English Female";
+            }
+
+            const safetyTimer = setTimeout(() => {
+                if (audio.paused || audio.readyState < 2) {
+                    triggerLocalFallback();
+                }
+            }, 900);
+
+            audio.onplaying = () => clearTimeout(safetyTimer);
+            audio.onerror = () => {
+                clearTimeout(safetyTimer);
+                triggerLocalFallback();
+            };
+
+            audio.play().catch(() => {
+                clearTimeout(safetyTimer);
+                triggerLocalFallback();
+            });
+        }
+
+        function playCurrentAudio(rate = 1.0) {
+            const item = DICTATION_DATA[state.currentDict].parts[state.currentPart].items[state.qIndex];
+            if (!item) return;
+            speakBritishText(item.answer, rate);
+        }
+
+        // ================= 9. 批改答案與紀錄儲存 =================
+        function normalizeText(str) {
+            return str.trim().replace(/’/g, "'").replace(/\s+/g, ' ');
+        }
+
+        function checkCurrentAnswer() {
+            const partObj = DICTATION_DATA[state.currentDict].parts[state.currentPart];
+            const item = partObj.items[state.qIndex];
+            let isCorrect = false;
+
+            if (state.currentPart === 'A') {
+                const userAnswerDisplay = state.selectedTileIndices.map(i => state.tilePool[i]).join('');
+                isCorrect = normalizeText(userAnswerDisplay) === normalizeText(item.answer);
+            } else if (state.currentPart === 'C') {
+                const entries = [0, 1, 2, 3].map(i => {
+                    const el = document.getElementById(`verbInput_${i}`);
+                    return normalizeText(el ? el.value : '').toLowerCase();
+                });
+                isCorrect = item.forms.every((f, idx) => f.toLowerCase() === entries[idx]);
+            } else {
+                const inp = document.getElementById('textDictInput');
+                const normUser = normalizeText(inp ? inp.value : "");
+                const validList = [item.answer, ...(item.altAnswers || [])].map(normalizeText);
+                isCorrect = validList.some(ans => ans === normUser);
+            }
+
+            const banner = document.getElementById('feedbackBanner');
+            banner.classList.remove('hidden');
+
+            const useBonus = state.hintMode === 'none' && !state.tempHintUsed;
+            const multiplier = useBonus ? 1.2 : 1.0;
+            const earnedCoins = Math.round(partObj.baseCoins * multiplier);
+            const earnedScore = Math.round(partObj.baseCoins * 10 * multiplier);
+
+            if (isCorrect) {
+                state.partCorrectCount++;
+                if (state.student) {
+                    state.student.coins += earnedCoins;
+                    state.student.score += earnedScore;
+                    saveStudent();
+                    updateHud();
+                }
+                banner.className = "mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-center";
+                banner.innerHTML = `
+                    <div class="text-xl font-black mb-1">🎉 太棒了！完全正確！${useBonus ? '（🏆 無提示背默 1.2x 加成！）' : ''}</div>
+                    <p class="text-sm font-bold">獲得 <span class="text-amber-600 font-black">+${earnedCoins} 🪙</span> 與 <span class="text-indigo-600 font-black">+${earnedScore} ⭐</span></p>
+                `;
+                speakBritishText("Excellent!", 1.0);
+            } else {
+                const correctText = state.currentPart === 'C' ? item.forms.join('  →  ') : item.answer;
+                const illuHtml = item.illustration
+                    ? `<div class="mt-2 inline-flex items-center gap-2.5 bg-white/95 border border-rose-200 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-slate-700"><span class="text-2xl">${item.illustration.emoji}</span><div><div>${item.illustration.caption}</div><div class="text-[11px] text-slate-500 mt-0.5">${item.illustration.captionEn || ''}</div></div></div>`
+                    : '';
+                banner.className = "mt-4 p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 text-center";
+                banner.innerHTML = `
+                    <div class="text-lg font-black mb-1">💪 再接再厲！核對一下正確寫法：</div>
+                    <p class="text-base font-black text-sky-900 bg-white inline-block px-3 py-1 rounded-xl border border-rose-200 my-1">${correctText}</p>
+                    <div>${illuHtml}</div>
+                    <p class="text-xs font-bold text-slate-600 mt-1.5">${item.rule || ''}</p>
+                `;
+            }
+
+            document.getElementById('checkAnswerBtn').classList.add('hidden');
+            document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        }
+
+        function saveLocalMissionLog(record) {
+            const logs = JSON.parse(localStorage.getItem('p5_dict_mission_logs') || '[]');
+            logs.unshift({
+                ...record,
+                timestamp: new Date().toLocaleString('zh-HK', { hour12: false })
+            });
+            localStorage.setItem('p5_dict_mission_logs', JSON.stringify(logs.slice(0, 200)));
+        }
+
+        function showGlobalToast(msg) {
+            const wrap = document.getElementById('globalToastBanner');
+            const txt = document.getElementById('globalToastText');
+            if (!wrap || !txt) return;
+            txt.textContent = msg;
+            wrap.classList.remove('hidden');
+            clearTimeout(window._globalToastTimer);
+            window._globalToastTimer = setTimeout(() => {
+                wrap.classList.add('hidden');
+            }, 4500);
+        }
+
+        function nextQuestion() {
+            const partObj = DICTATION_DATA[state.currentDict].parts[state.currentPart];
+            if (state.qIndex + 1 < partObj.items.length) {
+                state.qIndex++;
+                renderQuestion();
+            } else {
+                if (state.student) {
+                    const doneKey = `p5_d${state.currentDict}_${state.currentPart}`;
+                    state.student.completed[doneKey] = true;
+                    saveStudent();
+                    const modeLabel = state.hintMode === 'full'
+                        ? "全提示模式 (1.0x)"
+                        : state.hintMode === 'visual_only'
+                            ? "純圖像無音點 (1.0x)"
+                            : "無提示背默 (1.2x)";
+                    const record = {
+                        class: state.student.class,
+                        name: state.student.name,
+                        dictation: `P.5 Dictation ${state.currentDict}`,
+                        part: `Part ${state.currentPart}`,
+                        mode: modeLabel,
+                        correct: `${state.partCorrectCount} / ${partObj.items.length}`,
+                        coins: state.student.coins,
+                        score: state.student.score
+                    };
+                    saveLocalMissionLog(record);
+                    syncResultToGoogleSheets(record);
+                }
+                showGlobalToast(`🎊 恭喜完成 P.5 Dictation ${state.currentDict} · Part ${state.currentPart}！成績已自動上傳至老師的 Google 試算表與 P.5 龍虎榜！`);
+                backToLobby();
+            }
+        }
+
+        // ================= 10. P.5 全級排名龍虎榜 (自動過濾只顯示 5A-5E) =================
+        function isP5Class(cls) {
+            return ['5A', '5B', '5C', '5D', '5E'].includes(String(cls || '').trim().toUpperCase());
+        }
+
+        function getAllStudentsMerged() {
+            const map = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('p5_ocean_student_')) {
+                    try {
+                        const s = JSON.parse(localStorage.getItem(k));
+                        if (s && s.name && isP5Class(s.class)) {
+                            const uid = `${s.class}_${s.name.toLowerCase()}`;
+                            map[uid] = {
+                                class: s.class,
+                                name: s.name,
+                                score: Number(s.score) || 0,
+                                coins: Number(s.coins) || 0,
+                                petsCount: (s.pets || []).length
+                            };
+                        }
+                    } catch (e) {}
+                }
+            }
+            (state.cloudRecords || []).forEach(r => {
+                if (!r.name || !isP5Class(r.class)) return;
+                const cls = String(r.class).trim().toUpperCase();
+                const uid = `${cls}_${String(r.name).trim().toLowerCase()}`;
+                const sc = Number(r.score) || 0;
+                const cn = Number(r.coins) || 0;
+                if (!map[uid] || sc > map[uid].score) {
+                    map[uid] = {
+                        class: cls,
+                        name: String(r.name).trim(),
+                        score: sc,
+                        coins: cn,
+                        petsCount: map[uid] ? map[uid].petsCount : 0
+                    };
+                }
+            });
+            return Object.values(map).sort((a, b) => b.score - a.score);
+        }
+
+        function openLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            renderLeaderboard('ALL');
+            fetchCloudLeaderboard(false);
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        }
+
+        function renderLeaderboard(classFilter = 'ALL') {
+            ['ALL', '5A', '5B', '5C', '5D', '5E'].forEach(c => {
+                const btn = document.getElementById(`lbFilter_${c}`);
+                if (btn) {
+                    btn.className = c === classFilter
+                        ? "px-3 py-1 rounded-xl font-black text-xs bg-indigo-600 text-white"
+                        : "px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200";
+                }
+            });
+
+            const listEl = document.getElementById('leaderboardList');
+            let students = getAllStudentsMerged();
+            if (classFilter !== 'ALL') {
+                students = students.filter(s => s.class === classFilter);
+            }
+
+            if (students.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm font-bold text-slate-400">正在等待該班別的第一筆積分紀錄，快來挑戰成為第一名吧！🏆</div>`;
+                return;
+            }
+
+            listEl.innerHTML = students.map((s, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const isMe = state.student && state.student.class === s.class && state.student.name.toLowerCase() === s.name.toLowerCase();
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl border-2 ${isMe ? 'border-amber-400 bg-amber-50/90' : 'border-indigo-100 bg-white'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-900 font-black text-base flex items-center justify-center">${medal}</span>
+                            <div>
+                                <div class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+                                    <span class="text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-md">${s.class}</span>
+                                    <span>${s.name}</span>
+                                    ${isMe ? '<span class="text-[10px] bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded">我</span>' : ''}
+                                </div>
+                                <div class="text-[11px] font-bold text-slate-500 mt-0.5">擁有 ${s.petsCount} 隻海洋寵物 · 🪙 ${s.coins}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base sm:text-lg font-black text-indigo-700">⭐ ${s.score}</div>
+                            <div class="text-[10px] font-bold text-slate-400">總積分</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function fetchCloudLeaderboard(refreshTeacher = false) {
+            if (!state.gasUrl) return;
+            fetch(state.gasUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if (Array.isArray(data)) {
+                        state.cloudRecords = data;
+                        renderLeaderboard('ALL');
+                        if (refreshTeacher) renderTeacherTable();
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // ================= 11. 老師後台 (自動過濾只顯示 P.5 紀錄) =================
+        function openTeacherDashboard() {
+            document.getElementById('teacherModal').classList.remove('hidden');
+            document.getElementById('gasUrlInput').value = state.gasUrl || '';
+        }
+
+        function closeTeacherDashboard() {
+            document.getElementById('teacherModal').classList.add('hidden');
+        }
+
+        function unlockTeacherDashboard() {
+            const pwd = document.getElementById('teacherPassInput').value.trim();
+            if (pwd === '1234') {
+                document.getElementById('teacherPassErr').classList.add('hidden');
+                document.getElementById('teacherLockBox').classList.add('hidden');
+                document.getElementById('teacherPanelContent').classList.remove('hidden');
+                renderTeacherTable();
+                fetchCloudLeaderboard(true);
+            } else {
+                document.getElementById('teacherPassErr').classList.remove('hidden');
+            }
+        }
+
+        function getCombinedMissionLogs() {
+            const localLogs = JSON.parse(localStorage.getItem('p5_dict_mission_logs') || '[]');
+            const cloudLogs = (state.cloudRecords || [])
+                .filter(r => isP5Class(r.class))
+                .map(r => ({
+                    class: String(r.class).trim().toUpperCase(),
+                    name: r.name || '',
+                    dictation: r.dictation || '',
+                    part: r.part || '',
+                    mode: r.mode || '',
+                    correct: r.correct || '',
+                    coins: r.coins || 0,
+                    score: r.score || 0,
+                    timestamp: r.timestamp || '雲端紀錄'
+                }));
+            return [...cloudLogs, ...localLogs];
+        }
+
+        function renderTeacherTable() {
+            const clsFilter = document.getElementById('tdClassFilter').value;
+            let logs = getCombinedMissionLogs();
+            if (clsFilter !== 'ALL') {
+                logs = logs.filter(l => l.class === clsFilter);
+            }
+
+            const allStudents = getAllStudentsMerged();
+            const filteredStudents = clsFilter === 'ALL' ? allStudents : allStudents.filter(s => s.class === clsFilter);
+
+            document.getElementById('tdTotalStudents').textContent = filteredStudents.length;
+            document.getElementById('tdTotalAttempts').textContent = logs.length;
+            document.getElementById('tdNoHintCount').textContent = logs.filter(l => String(l.mode).includes('無提示')).length;
+            const avg = filteredStudents.length > 0
+                ? Math.round(filteredStudents.reduce((acc, s) => acc + s.score, 0) / filteredStudents.length)
+                : 0;
+            document.getElementById('tdAvgScore').textContent = avg;
+
+            const tbody = document.getElementById('teacherTableBody');
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">正在等待 P.5 學生提交作答紀錄中...</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-emerald-50/40">
+                    <td class="py-2 px-3 font-black text-sky-800">${l.class}</td>
+                    <td class="py-2 px-3 font-black text-slate-900">${l.name}</td>
+                    <td class="py-2 px-3">${l.dictation} · ${l.part}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-lg text-[11px] ${String(l.mode).includes('無提示') ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${l.mode}</span></td>
+                    <td class="py-2 px-3 font-black text-emerald-700">${l.correct}</td>
+                    <td class="py-2 px-3 font-black text-indigo-700">⭐ ${l.score}</td>
+                    <td class="py-2 px-3 text-[11px] text-slate-400">${l.timestamp}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportTeacherCSV() {
+            const clsFilter = document.getElementById('tdClassFilter').value;
+            let logs = getCombinedMissionLogs();
+            if (clsFilter !== 'ALL') {
+                logs = logs.filter(l => l.class === clsFilter);
+            }
+            const headers = ['班別', '學生姓名', '默書卷', '任務部分', '挑戰模式', '答對題數', '金幣', '總積分', '提交時間'];
+            const rows = logs.map(l => [l.class, l.name, l.dictation, l.part, l.mode, l.correct, l.coins, l.score, l.timestamp]);
+            const csvContent = '\uFEFF' + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `P5_Dictation_Report_${clsFilter}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        // ================= 12. 海洋卡通拼讀寶典與本機嘴型影片播放器 =================
+        function openPhonicsGuide() {
+            document.getElementById('phonicsGuideModal').classList.remove('hidden');
+            renderPhonicsCards('vowels');
+        }
+
+        function closePhonicsGuide() {
+            closeMouthPlayer();
+            document.getElementById('phonicsGuideModal').classList.add('hidden');
+        }
+
+        function renderPhonicsCards(category) {
+            const tabV = document.getElementById('guideTabVowels');
+            const tabC = document.getElementById('guideTabConsonants');
+            if (category === 'vowels') {
+                tabV.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow";
+                tabC.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-sky-900 border border-sky-200";
+            } else {
+                tabC.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-600 text-white shadow";
+                tabV.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-sky-900 border border-sky-200";
+            }
+
+            const list = category === 'vowels' ? PHONICS_VOWELS : PHONICS_CONSONANTS;
+            const container = document.getElementById('phonicsCardsContainer');
+
+            container.innerHTML = list.map((p, idx) => {
+                const videoInfo = state.mouthVideos[p.id];
+                const hasCustom = videoInfo && !videoInfo.isRelative;
+                return `
+                    <div class="bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black text-slate-400">#${idx + 1}</span>
+                                <span class="bg-rose-500 text-white font-black text-base px-3 py-0.5 rounded-xl">${p.ipa}</span>
+                                <div class="flex flex-wrap gap-1">
+                                    ${p.graphemes.map(g => `<span class="bg-rose-50 border border-rose-200 text-rose-700 font-black text-xs px-2 py-0.5 rounded-lg">${g}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                ${p.examples.map(ex => `
+                                    <button onclick="speakBritishText('${ex}', 0.92)" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs px-2.5 py-1 rounded-xl flex items-center gap-1 transition">
+                                        <span>🔊</span><span>${ex}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button onclick="openMouthVideo('${p.id}')" class="btn-3d ${hasCustom ? 'bg-emerald-500 text-white' : 'bg-amber-400 hover:bg-amber-500 text-amber-950'} font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 whitespace-nowrap">
+                                <span>👄 嘴型示範</span><span>${hasCustom ? '✓' : '▶'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openMouthVideo(phonemeId) {
+            const all = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            const p = all.find(x => x.id === phonemeId);
+            if (!p) return;
+
+            stopAllAudio();
+            state.activeMouthPhonemeId = phonemeId;
+            const panel = document.getElementById('mouthPlayerPanel');
+            const videoEl = document.getElementById('mouthVideoEl');
+            const imgEl = document.getElementById('mouthImageEl');
+            const fallbackEl = document.getElementById('mouthVideoFallback');
+
+            videoEl.loop = false;
+            panel.classList.remove('hidden');
+            document.getElementById('playerIpaBadge').textContent = p.ipa;
+            document.getElementById('playerGraphemes').textContent = p.graphemes.join(', ');
+            const tipEl = document.getElementById('mouthTipText');
+            if (tipEl) {
+                tipEl.textContent = p.tip || `發音示範：${p.ipa}（例字：${p.examples.join(', ')}）`;
+            }
+
+            const vInfo = state.mouthVideos[phonemeId];
+            fallbackEl.classList.add('hidden');
+
+            if (vInfo && vInfo.isImage) {
+                videoEl.classList.add('hidden');
+                videoEl.pause();
+                imgEl.classList.remove('hidden');
+                imgEl.src = vInfo.url;
+                document.getElementById('playerFileName').textContent = `嘴型圖片：${vInfo.filename}`;
+            } else if (vInfo) {
+                imgEl.classList.add('hidden');
+                videoEl.classList.remove('hidden');
+                
+                const candidates = [
+                    `${encodeURIComponent('26-27 P.2 dictation')}/${encodeURIComponent(vInfo.filename)}`,
+                    `./${encodeURIComponent(vInfo.filename)}`,
+                    `videos/${encodeURIComponent(vInfo.filename)}`
+                ];
+                let attemptIdx = 0;
+
+                if (!vInfo.isRelative) {
+                    videoEl.src = vInfo.url;
+                    videoEl.onerror = () => {
+                        videoEl.classList.add('hidden');
+                        fallbackEl.classList.remove('hidden');
+                    };
+                } else {
+                    videoEl.src = candidates[attemptIdx];
+                    videoEl.onerror = () => {
+                        attemptIdx++;
+                        if (attemptIdx < candidates.length) {
+                            videoEl.src = candidates[attemptIdx];
+                        } else {
+                            videoEl.classList.add('hidden');
+                            fallbackEl.classList.remove('hidden');
+                        }
+                    };
+                }
+
+                document.getElementById('playerFileName').textContent = `影片檔案：${vInfo.filename}`;
+                videoEl.play().catch(() => {});
+            } else {
+                videoEl.classList.add('hidden');
+                imgEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+            }
+        }
+
+        function replayMouthVideo() {
+            const videoEl = document.getElementById('mouthVideoEl');
+            if (!videoEl.classList.contains('hidden')) {
+                videoEl.currentTime = 0;
+                videoEl.play().catch(() => {});
+            }
+        }
+
+        function closeMouthPlayer() {
+            const videoEl = document.getElementById('mouthVideoEl');
+            videoEl.pause();
+            document.getElementById('mouthPlayerPanel').classList.add('hidden');
+        }
+
+        function pickSingleMouthVideo() {
+            document.getElementById('singleVideoInput').click();
+        }
+
+        function handleSingleVideoPicked(event) {
+            const file = event.target.files[0];
+            if (!file || !state.activeMouthPhonemeId) return;
+            const url = URL.createObjectURL(file);
+            state.mouthVideos[state.activeMouthPhonemeId] = {
+                url,
+                filename: file.name,
+                isImage: file.type.startsWith('image/'),
+                isRelative: false
+            };
+            openMouthVideo(state.activeMouthPhonemeId);
+            const isVowel = state.activeMouthPhonemeId.startsWith('v');
+            renderPhonicsCards(isVowel ? 'vowels' : 'consonants');
+        }
+
+        function handleFolderVideos(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            let matchedCount = 0;
+
+            files.forEach(file => {
+                const baseName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().trim();
+                const isImg = file.type.startsWith('image/');
+                const url = URL.createObjectURL(file);
+
+                allPhonemes.forEach(p => {
+                    const defBase = (p.defaultFile || '').replace(/\.[^/.]+$/, '').toLowerCase().trim();
+                    const matchByDefault = defBase && baseName === defBase;
+                    const matchById = baseName === p.id.toLowerCase();
+                    const matchByKeys = (p.keys || []).some(k => baseName === k.toLowerCase());
+
+                    if (matchByDefault || matchById || matchByKeys) {
+                        state.mouthVideos[p.id] = {
+                            url,
+                            filename: file.name,
+                            isImage: isImg,
+                            isRelative: false
+                        };
+                        matchedCount++;
+                    }
+                });
+            });
+
+            showGlobalToast(`✅ 成功匯入並自動配對了 ${matchedCount} 個音素的嘴型影片/圖片！`);
+            renderPhonicsCards('vowels');
+        }
+
+        // ================= 13. Google Sheets 雲端同步與初始化 =================
+        function saveGasUrl() {
+            const val = document.getElementById('gasUrlInput').value.trim();
+            state.gasUrl = val;
+            localStorage.setItem('p5_dict_gas_url', val);
+            const msg = document.getElementById('cloudTestMsg');
+            msg.textContent = "✅ 已儲存 Google Apps Script 網址！";
+            msg.classList.remove('hidden');
+        }
+
+        function syncResultToGoogleSheets(payload) {
+            if (!state.gasUrl) return;
+            fetch(state.gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        }
+
+        function sendTestCloudRecord() {
+            syncResultToGoogleSheets({
+                class: state.student ? state.student.class : "5A",
+                name: state.student ? state.student.name : "測試學生 Test",
+                dictation: "P.5 Dictation 4",
+                part: "測試連線 Test",
+                mode: state.hintMode ? "圖像記憶提示 (1.0x)" : "無提示背默 (1.2x)",
+                correct: "4 / 4",
+                coins: state.student ? state.student.coins : 100,
+                score: state.student ? state.student.score : 1000
+            });
+            const msg = document.getElementById('cloudTestMsg');
+            msg.textContent = "🚀 已發送 P.5 測試成績紀錄到你的 Google 試算表！";
+            msg.classList.remove('hidden');
+        }
+
+        function initDefaultRelativeVideos() {
+            const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            const folderPrefix = encodeURIComponent('26-27 P.2 dictation');
+            allPhonemes.forEach(p => {
+                if (p.defaultFile && !state.mouthVideos[p.id]) {
+                    state.mouthVideos[p.id] = {
+                        url: `${folderPrefix}/${encodeURIComponent(p.defaultFile)}`,
+                        filename: p.defaultFile,
+                        isImage: false,
+                        isRelative: true
+                    };
+                }
+            });
+        }
+
+        window.onload = function() {
+            initDefaultRelativeVideos();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        };
+    </script>
+</body>
+</html>
