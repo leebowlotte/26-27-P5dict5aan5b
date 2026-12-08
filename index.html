@@ -1924,6 +1924,16 @@
 
         function renderAquarium(animateEat = false) {
             if (!state.student) return;
+            const owned = state.student.pets || [];
+            const decors = state.student.decors || [];
+            const bag = state.student.foodBag || {};
+            const happy = state.student.happiness || 0;
+
+            document.getElementById('petCountBadge').textContent = `已擁有 ${owned.length} / ${OCEAN_PETS.length} 隻`;
+            document.getElementById('happinessBadge').textContent = `❤️ 開心度 ${happy}`;
+
+            syncAquariumEntities();
+
             // 1. 渲染水族箱內的裝飾物（支援自由拖曳擺放位置，山洞 & 城堡輕點可躲貓貓！）
             const decorLayer = document.getElementById('aquariumDecorLayer');
             if (decorLayer) {
