@@ -520,8 +520,8 @@
             <div id="teacherLockBox" class="p-6 sm:p-10 text-center space-y-4 max-w-md mx-auto my-auto">
                 <div class="text-5xl">🔐</div>
                 <h4 class="text-lg font-black text-slate-800">請輸入老師後台密碼</h4>
-                <p class="text-xs font-bold text-slate-500">預設教師密碼：<span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-emerald-700">1234</span></p>
-                <input id="teacherPassInput" type="password" placeholder="輸入密碼 (1234)" onkeydown="if(event.key==='Enter') unlockTeacherDashboard()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 text-center font-black text-lg focus:outline-none focus:border-emerald-600">
+                <p class="text-xs font-bold text-slate-500">僅限授權教師進入查看全級成績與設定</p>
+                <input id="teacherPassInput" type="password" placeholder="請輸入教師密碼" onkeydown="if(event.key==='Enter') unlockTeacherDashboard()" class="w-full px-4 py-2.5 rounded-2xl border-2 border-emerald-300 text-center font-black text-lg focus:outline-none focus:border-emerald-600">
                 <p id="teacherPassErr" class="hidden text-xs font-bold text-rose-600">❌ 密碼不正確，請再試一次！</p>
                 <button onclick="unlockTeacherDashboard()" class="btn-3d w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-2xl">解鎖進入後台 Unlock 🔓</button>
             </div>
@@ -1306,7 +1306,21 @@
             errEl.classList.add('hidden');
 
             const storageKey = `p5_ocean_student_${cls}_${rawName.toLowerCase()}`;
-            const saved = localStorage.getItem(storageKey);
+            let saved = localStorage.getItem(storageKey);
+
+            // 相容找回舊版儲存鍵值裡的魚與金幣（智能搜尋同班別同姓名）
+            if (!saved) {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.toLowerCase().includes(cls.toLowerCase()) && k.toLowerCase().endsWith(`_${rawName.toLowerCase()}`)) {
+                        const candidate = localStorage.getItem(k);
+                        if (candidate && candidate.includes('"coins"')) {
+                            saved = candidate;
+                            break;
+                        }
+                    }
+                }
+            }
 
             if (saved) {
                 state.student = JSON.parse(saved);
@@ -1314,6 +1328,7 @@
                 if (!state.student.petStats) state.student.petStats = {};
                 if (!state.student.decors) state.student.decors = [];
                 if (typeof state.student.happiness !== 'number') state.student.happiness = 0;
+                saveStudent();
             } else {
                 state.student = {
                     class: cls,
@@ -1328,6 +1343,52 @@
                     completed: {}
                 };
                 saveStudent();
+            }
+
+            // 自動向雲端檢查該學生是否已有更高的金幣與積分紀錄
+            if (state.gasUrl) {
+                fetch(state.gasUrl)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (Array.isArray(data) && state.student) {
+                            const matches = data.filter(r =>
+                                String(r.class || '').trim().toUpperCase() === cls.toUpperCase() &&
+                                String(r.name || '').trim().toLowerCase() === rawName.toLowerCase()
+                            );
+                            if (matches.length > 0) {
+                                const maxCoins = Math.max(...matches.map(m => Number(m.coins) || 0));
+                                const maxScore = Math.max(...matches.map(m => Number(m.score) || 0));
+                                let cloudPets = [];
+                                let cloudDecors = [];
+                                matches.forEach(m => {
+                                    if (m.pets) {
+                                        try {
+                                            const arr = typeof m.pets === 'string' ? JSON.parse(m.pets) : m.pets;
+                                            if (Array.isArray(arr)) cloudPets = [...new Set([...cloudPets, ...arr])];
+                                        } catch (e) {}
+                                    }
+                                    if (m.decors) {
+                                        try {
+                                            const arr = typeof m.decors === 'string' ? JSON.parse(m.decors) : m.decors;
+                                            if (Array.isArray(arr)) cloudDecors = [...new Set([...cloudDecors, ...arr])];
+                                        } catch (e) {}
+                                    }
+                                });
+                                const hadUpdate = maxCoins > state.student.coins || maxScore > state.student.score || cloudPets.length > state.student.pets.length;
+                                if (hadUpdate) {
+                                    state.student.coins = Math.max(state.student.coins, maxCoins);
+                                    state.student.score = Math.max(state.student.score, maxScore);
+                                    state.student.pets = [...new Set([...state.student.pets, ...cloudPets])];
+                                    state.student.decors = [...new Set([...state.student.decors, ...cloudDecors])];
+                                    saveStudent();
+                                    updateHud();
+                                    renderAquarium();
+                                    showGlobalToast(`☁️ 已從雲端自動為 ${cls} · ${rawName} 同步回 🪙 ${state.student.coins} 金幣、⭐ ${state.student.score} 積分與 ${state.student.pets.length} 隻寵物！`);
+                                }
+                            }
+                        }
+                    })
+                    .catch(() => {});
             }
 
             document.getElementById('loginView').classList.add('hidden');
@@ -2559,7 +2620,9 @@
                         mode: modeLabel,
                         correct: `${state.partCorrectCount} / ${partObj.items.length}`,
                         coins: state.student.coins,
-                        score: state.student.score
+                        score: state.student.score,
+                        pets: JSON.stringify(state.student.pets || []),
+                        decors: JSON.stringify(state.student.decors || [])
                     };
                     saveLocalMissionLog(record);
                     syncResultToGoogleSheets(record);
@@ -2695,7 +2758,7 @@
 
         function unlockTeacherDashboard() {
             const pwd = document.getElementById('teacherPassInput').value.trim();
-            if (pwd === '1234') {
+            if (pwd === '09876') {
                 document.getElementById('teacherPassErr').classList.add('hidden');
                 document.getElementById('teacherLockBox').classList.add('hidden');
                 document.getElementById('teacherPanelContent').classList.remove('hidden');
