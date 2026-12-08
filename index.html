@@ -1864,4 +1864,620 @@
             audio.src = ttsUrl;
             audio.playbackRate = rate;
             currentCloudAudio = audio;
-// ... existing code ... -->
+
+            if (badge) {
+                badge.textContent = "👩‍🏫 英式 AI 女真人發聲 · UK English Female";
+            }
+
+            const safetyTimer = setTimeout(() => {
+                if (audio.paused || audio.readyState < 2) {
+                    triggerLocalFallback();
+                }
+            }, 900);
+
+            audio.onplaying = () => clearTimeout(safetyTimer);
+            audio.onerror = () => {
+                clearTimeout(safetyTimer);
+                triggerLocalFallback();
+            };
+
+            audio.play().catch(() => {
+                clearTimeout(safetyTimer);
+                triggerLocalFallback();
+            });
+        }
+
+        function playCurrentAudio(rate = 1.0) {
+            const item = DICTATION_DATA[state.currentDict].parts[state.currentPart].items[state.qIndex];
+            if (!item) return;
+            speakBritishText(item.answer, rate);
+        }
+
+        // ================= 9. 批改答案與紀錄儲存 =================
+        function normalizeText(str) {
+            return str.trim().replace(/’/g, "'").replace(/\s+/g, ' ');
+        }
+
+        function showGlobalToast(msg, isError = false) {
+            const banner = document.getElementById('globalToastBanner');
+            const textEl = document.getElementById('globalToastText');
+            if (!banner || !textEl) return;
+            textEl.textContent = msg;
+            textEl.className = isError
+                ? "bg-rose-600 text-white font-black text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg text-center border-2 border-rose-300"
+                : "bg-emerald-600 text-white font-black text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg text-center border-2 border-emerald-300";
+            banner.classList.remove('hidden');
+            clearTimeout(window._globalToastTimer);
+            window._globalToastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 4000);
+        }
+
+        function checkCurrentAnswer() {
+            const partObj = DICTATION_DATA[state.currentDict].parts[state.currentPart];
+            const item = partObj.items[state.qIndex];
+            let isCorrect = false;
+
+            if (state.currentPart === 'A') {
+                const userAnswerDisplay = state.selectedTileIndices.map(i => state.tilePool[i]).join('');
+                isCorrect = normalizeText(userAnswerDisplay) === normalizeText(item.answer);
+            } else if (state.currentPart === 'C') {
+                // 核對動詞四態表 4 個欄位
+                isCorrect = item.forms.every((expectedForm, idx) => {
+                    const inp = document.getElementById(`verbInput_${idx}`);
+                    const userVal = normalizeText(inp ? inp.value : "").toLowerCase();
+                    return userVal === expectedForm.toLowerCase();
+                });
+            } else {
+                // Part B 或 Part D
+                const inp = document.getElementById('textDictInput');
+                const normUser = normalizeText(inp ? inp.value : "");
+                const validList = [item.answer, ...(item.altAnswers || [])].map(normalizeText);
+                isCorrect = validList.some(ans => ans === normUser);
+            }
+
+            const banner = document.getElementById('feedbackBanner');
+            banner.classList.remove('hidden');
+
+            const useBonus = state.hintMode === 'none' && !state.tempHintUsed;
+            const multiplier = useBonus ? 1.2 : 1.0;
+            const earnedCoins = Math.round(partObj.baseCoins * multiplier);
+            const earnedScore = Math.round(partObj.baseCoins * 10 * multiplier);
+
+            if (isCorrect) {
+                state.partCorrectCount++;
+                if (state.student) {
+                    state.student.coins += earnedCoins;
+                    state.student.score += earnedScore;
+                    saveStudent();
+                    updateHud();
+                }
+                banner.className = "mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-center";
+                banner.innerHTML = `
+                    <div class="text-xl font-black mb-1">🎉 太棒了！完全正確！${useBonus ? '（🏆 無提示背默 1.2x 加成！）' : ''}</div>
+                    <p class="text-sm font-bold">獲得 <span class="text-amber-600 font-black">+${earnedCoins} 🪙</span> 與 <span class="text-indigo-600 font-black">+${earnedScore} ⭐</span></p>
+                `;
+                speakBritishText("Excellent!", 1.0);
+            } else {
+                const correctText = item.answer;
+                const illuHtml = item.illustration
+                    ? `<div class="mt-2 inline-flex items-center gap-2.5 bg-white/95 border border-rose-200 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-slate-700"><span class="text-2xl">${item.illustration.emoji}</span><div><div>${item.illustration.caption}</div><div class="text-[11px] text-slate-500 mt-0.5">${item.illustration.captionEn || ''}</div></div></div>`
+                    : '';
+                banner.className = "mt-4 p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 text-center";
+                banner.innerHTML = `
+                    <div class="text-lg font-black mb-1">💪 再接再厲！核對一下正確寫法：</div>
+                    <p class="text-base font-black text-sky-900 bg-white inline-block px-3 py-1 rounded-xl border border-rose-200 my-1">${correctText}</p>
+                    <div>${illuHtml}</div>
+                    <p class="text-xs font-bold text-slate-600 mt-1.5">${item.rule || ''}</p>
+                `;
+            }
+
+            document.getElementById('checkAnswerBtn').classList.add('hidden');
+            document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        }
+
+        function saveLocalMissionLog(record) {
+            const logs = JSON.parse(localStorage.getItem('p5_dict_mission_logs') || '[]');
+            logs.unshift({
+                ...record,
+                timestamp: new Date().toLocaleString('zh-HK', { hour12: false })
+            });
+            localStorage.setItem('p5_dict_mission_logs', JSON.stringify(logs.slice(0, 200)));
+        }
+
+        function nextQuestion() {
+            const partObj = DICTATION_DATA[state.currentDict].parts[state.currentPart];
+            if (state.qIndex + 1 < partObj.items.length) {
+                state.qIndex++;
+                renderQuestion();
+            } else {
+                if (state.student) {
+                    const doneKey = `p5_d${state.currentDict}_${state.currentPart}`;
+                    state.student.completed[doneKey] = true;
+                    saveStudent();
+
+                    let modeLabel = "全提示 (1.0x)";
+                    if (state.hintMode === 'visual_only') modeLabel = "純圖像無音點 (1.0x)";
+                    if (state.hintMode === 'none') modeLabel = "無提示背默 (1.2x)";
+
+                    const record = {
+                        class: state.student.class,
+                        name: state.student.name,
+                        dictation: `P.5 Dictation ${state.currentDict}`,
+                        part: `Part ${state.currentPart}`,
+                        mode: modeLabel,
+                        correct: `${state.partCorrectCount} / ${partObj.items.length}`,
+                        coins: state.student.coins,
+                        score: state.student.score
+                    };
+                    saveLocalMissionLog(record);
+                    syncResultToGoogleSheets(record);
+                }
+                showGlobalToast(`🎊 恭喜完成 P.5 Dictation ${state.currentDict} · Part ${state.currentPart}！成績已自動上傳至老師的 Google 試算表與 P.5 全級龍虎榜！`);
+                backToLobby();
+            }
+        }
+
+        // ================= 10. P.5 全級排名龍虎榜（過濾只顯示 5A-5E） =================
+        function isP5Class(cls) {
+            return /^5[A-E]$/i.test(String(cls || '').trim());
+        }
+
+        function getAllStudentsMerged() {
+            const map = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('p5_ocean_student_')) {
+                    try {
+                        const s = JSON.parse(localStorage.getItem(k));
+                        if (s && s.name && isP5Class(s.class)) {
+                            const uid = `${s.class.toUpperCase()}_${s.name.toLowerCase()}`;
+                            map[uid] = {
+                                class: s.class.toUpperCase(),
+                                name: s.name,
+                                score: Number(s.score) || 0,
+                                coins: Number(s.coins) || 0,
+                                petsCount: (s.pets || []).length
+                            };
+                        }
+                    } catch (e) {}
+                }
+            }
+            (state.cloudRecords || []).forEach(r => {
+                if (!r.name || !isP5Class(r.class)) return;
+                const cls = String(r.class).trim().toUpperCase();
+                const uid = `${cls}_${String(r.name).trim().toLowerCase()}`;
+                const sc = Number(r.score) || 0;
+                const cn = Number(r.coins) || 0;
+                if (!map[uid] || sc > map[uid].score) {
+                    map[uid] = {
+                        class: cls,
+                        name: String(r.name).trim(),
+                        score: sc,
+                        coins: cn,
+                        petsCount: map[uid] ? map[uid].petsCount : 0
+                    };
+                }
+            });
+            return Object.values(map).sort((a, b) => b.score - a.score);
+        }
+
+        function openLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            renderLeaderboard('ALL');
+            fetchCloudLeaderboard(false);
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        }
+
+        function renderLeaderboard(classFilter = 'ALL') {
+            ['ALL', '5A', '5B', '5C', '5D', '5E'].forEach(c => {
+                const btn = document.getElementById(`lbFilter_${c}`);
+                if (btn) {
+                    btn.className = c === classFilter
+                        ? "px-3 py-1 rounded-xl font-black text-xs bg-indigo-600 text-white"
+                        : "px-3 py-1 rounded-xl font-black text-xs bg-white text-indigo-800 border border-indigo-200";
+                }
+            });
+
+            const listEl = document.getElementById('leaderboardList');
+            let students = getAllStudentsMerged();
+            if (classFilter !== 'ALL') {
+                students = students.filter(s => s.class === classFilter);
+            }
+
+            if (students.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm font-bold text-slate-400">正在等待該班別的第一筆積分紀錄，快來挑戰成為第一名吧！🏆</div>`;
+                return;
+            }
+
+            listEl.innerHTML = students.map((s, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const isMe = state.student && state.student.class === s.class && state.student.name.toLowerCase() === s.name.toLowerCase();
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl border-2 ${isMe ? 'border-amber-400 bg-amber-50/90' : 'border-indigo-100 bg-white'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-900 font-black text-base flex items-center justify-center">${medal}</span>
+                            <div>
+                                <div class="font-black text-sm text-slate-900 flex items-center gap-1.5">
+                                    <span class="text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-md">${s.class}</span>
+                                    <span>${s.name}</span>
+                                    ${isMe ? '<span class="text-[10px] bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded">我</span>' : ''}
+                                </div>
+                                <div class="text-[11px] font-bold text-slate-500 mt-0.5">擁有 ${s.petsCount} 隻海洋寵物 · 🪙 ${s.coins}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base sm:text-lg font-black text-indigo-700">⭐ ${s.score}</div>
+                            <div class="text-[10px] font-bold text-slate-400">總積分</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function fetchCloudLeaderboard(refreshTeacher = false) {
+            if (!state.gasUrl) return;
+            fetch(state.gasUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if (Array.isArray(data)) {
+                        state.cloudRecords = data;
+                        renderLeaderboard('ALL');
+                        if (refreshTeacher) renderTeacherTable();
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // ================= 11. 老師後台（過濾顯示 P.5 紀錄） =================
+        function openTeacherDashboard() {
+            document.getElementById('teacherModal').classList.remove('hidden');
+            document.getElementById('gasUrlInput').value = state.gasUrl || '';
+        }
+
+        function closeTeacherDashboard() {
+            document.getElementById('teacherModal').classList.add('hidden');
+        }
+
+        function unlockTeacherDashboard() {
+            const pwd = document.getElementById('teacherPassInput').value.trim();
+            if (pwd === '1234') {
+                document.getElementById('teacherPassErr').classList.add('hidden');
+                document.getElementById('teacherLockBox').classList.add('hidden');
+                document.getElementById('teacherPanelContent').classList.remove('hidden');
+                renderTeacherTable();
+                fetchCloudLeaderboard(true);
+            } else {
+                document.getElementById('teacherPassErr').classList.remove('hidden');
+            }
+        }
+
+        function getCombinedMissionLogs() {
+            const localLogs = JSON.parse(localStorage.getItem('p5_dict_mission_logs') || '[]');
+            const cloudLogs = (state.cloudRecords || [])
+                .filter(r => isP5Class(r.class))
+                .map(r => ({
+                    class: String(r.class).toUpperCase(),
+                    name: r.name || '',
+                    dictation: r.dictation || '',
+                    part: r.part || '',
+                    mode: r.mode || '',
+                    correct: r.correct || '',
+                    coins: r.coins || 0,
+                    score: r.score || 0,
+                    timestamp: r.timestamp || '雲端紀錄'
+                }));
+            return [...cloudLogs, ...localLogs];
+        }
+
+        function renderTeacherTable() {
+            const clsFilter = document.getElementById('tdClassFilter').value;
+            let logs = getCombinedMissionLogs();
+            if (clsFilter !== 'ALL') {
+                logs = logs.filter(l => l.class === clsFilter);
+            }
+
+            const allStudents = getAllStudentsMerged();
+            const filteredStudents = clsFilter === 'ALL' ? allStudents : allStudents.filter(s => s.class === clsFilter);
+
+            document.getElementById('tdTotalStudents').textContent = filteredStudents.length;
+            document.getElementById('tdTotalAttempts').textContent = logs.length;
+            document.getElementById('tdNoHintCount').textContent = logs.filter(l => String(l.mode).includes('無提示')).length;
+            const avg = filteredStudents.length > 0
+                ? Math.round(filteredStudents.reduce((acc, s) => acc + s.score, 0) / filteredStudents.length)
+                : 0;
+            document.getElementById('tdAvgScore').textContent = avg;
+
+            const tbody = document.getElementById('teacherTableBody');
+            if (logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">正在等待 P.5 學生提交作答紀錄中...</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-emerald-50/40">
+                    <td class="py-2 px-3 font-black text-sky-800">${l.class}</td>
+                    <td class="py-2 px-3 font-black text-slate-900">${l.name}</td>
+                    <td class="py-2 px-3">${l.dictation} · ${l.part}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-lg text-[11px] ${String(l.mode).includes('無提示') ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${l.mode}</span></td>
+                    <td class="py-2 px-3 font-black text-emerald-700">${l.correct}</td>
+                    <td class="py-2 px-3 font-black text-indigo-700">⭐ ${l.score}</td>
+                    <td class="py-2 px-3 text-[11px] text-slate-400">${l.timestamp}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportTeacherCSV() {
+            const clsFilter = document.getElementById('tdClassFilter').value;
+            let logs = getCombinedMissionLogs();
+            if (clsFilter !== 'ALL') {
+                logs = logs.filter(l => l.class === clsFilter);
+            }
+            const headers = ['班別', '學生姓名', '默書卷', '任務部分', '挑戰模式', '答對題數', '金幣', '總積分', '提交時間'];
+            const rows = logs.map(l => [l.class, l.name, l.dictation, l.part, l.mode, l.correct, l.coins, l.score, l.timestamp]);
+            const csvContent = '\uFEFF' + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `P5_Dictation_Report_${clsFilter}_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        // ================= 12. 海洋卡通拼讀寶典與本機嘴型影片播放器 =================
+        function openPhonicsGuide() {
+            document.getElementById('phonicsGuideModal').classList.remove('hidden');
+            renderPhonicsCards('vowels');
+        }
+
+        function closePhonicsGuide() {
+            closeMouthPlayer();
+            document.getElementById('phonicsGuideModal').classList.add('hidden');
+        }
+
+        function renderPhonicsCards(category) {
+            const tabV = document.getElementById('guideTabVowels');
+            const tabC = document.getElementById('guideTabConsonants');
+            if (category === 'vowels') {
+                tabV.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-rose-500 text-white shadow";
+                tabC.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-sky-900 border border-sky-200";
+            } else {
+                tabC.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-600 text-white shadow";
+                tabV.className = "px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-white text-sky-900 border border-sky-200";
+            }
+
+            const list = category === 'vowels' ? PHONICS_VOWELS : PHONICS_CONSONANTS;
+            const container = document.getElementById('phonicsCardsContainer');
+
+            container.innerHTML = list.map((p, idx) => {
+                const videoInfo = state.mouthVideos[p.id];
+                const hasCustom = videoInfo && !videoInfo.isRelative;
+                return `
+                    <div class="bg-white border-2 border-sky-100 hover:border-sky-300 rounded-2xl p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black text-slate-400">#${idx + 1}</span>
+                                <span class="bg-rose-500 text-white font-black text-base px-3 py-0.5 rounded-xl">${p.ipa}</span>
+                                <div class="flex flex-wrap gap-1">
+                                    ${p.graphemes.map(g => `<span class="bg-rose-50 border border-rose-200 text-rose-700 font-black text-xs px-2 py-0.5 rounded-lg">${g}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-0.5">
+                                ${p.examples.map(ex => `
+                                    <button onclick="speakBritishText('${ex}', 0.92)" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs px-2.5 py-1 rounded-xl flex items-center gap-1 transition">
+                                        <span>🔊</span><span>${ex}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button onclick="openMouthVideo('${p.id}')" class="btn-3d ${hasCustom ? 'bg-emerald-500 text-white' : 'bg-amber-400 hover:bg-amber-500 text-amber-950'} font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 whitespace-nowrap">
+                                <span>👄 嘴型示範</span><span>${hasCustom ? '✓' : '▶'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openMouthVideo(phonemeId) {
+            const all = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            const p = all.find(x => x.id === phonemeId);
+            if (!p) return;
+
+            stopAllAudio();
+            state.activeMouthPhonemeId = phonemeId;
+            const panel = document.getElementById('mouthPlayerPanel');
+            const videoEl = document.getElementById('mouthVideoEl');
+            const imgEl = document.getElementById('mouthImageEl');
+            const fallbackEl = document.getElementById('mouthVideoFallback');
+
+            videoEl.loop = false;
+            panel.classList.remove('hidden');
+            document.getElementById('playerIpaBadge').textContent = p.ipa;
+            document.getElementById('playerGraphemes').textContent = p.graphemes.join(', ');
+            const tipEl = document.getElementById('mouthTipText');
+            if (tipEl) {
+                tipEl.textContent = p.tip || `發音示範：${p.ipa}（例字：${p.examples.join(', ')}）`;
+            }
+
+            const vInfo = state.mouthVideos[phonemeId];
+            fallbackEl.classList.add('hidden');
+
+            if (vInfo && vInfo.isImage) {
+                videoEl.classList.add('hidden');
+                videoEl.pause();
+                imgEl.classList.remove('hidden');
+                imgEl.src = vInfo.url;
+                document.getElementById('playerFileName').textContent = `嘴型圖片：${vInfo.filename}`;
+            } else if (vInfo) {
+                imgEl.classList.add('hidden');
+                videoEl.classList.remove('hidden');
+                
+                const candidates = [
+                    `${encodeURIComponent('26-27 P.5 dictation')}/${encodeURIComponent(vInfo.filename)}`,
+                    `https://leebowlotte.github.io/p2-dictation/${encodeURIComponent('26-27 P.2 dictation')}/${encodeURIComponent(vInfo.filename)}`,
+                    `./${encodeURIComponent(vInfo.filename)}`,
+                    `videos/${encodeURIComponent(vInfo.filename)}`
+                ];
+                let attemptIdx = 0;
+
+                if (!vInfo.isRelative) {
+                    videoEl.src = vInfo.url;
+                    videoEl.onerror = () => {
+                        videoEl.classList.add('hidden');
+                        fallbackEl.classList.remove('hidden');
+                    };
+                } else {
+                    videoEl.src = candidates[attemptIdx];
+                    videoEl.onerror = () => {
+                        attemptIdx++;
+                        if (attemptIdx < candidates.length) {
+                            videoEl.src = candidates[attemptIdx];
+                        } else {
+                            videoEl.classList.add('hidden');
+                            fallbackEl.classList.remove('hidden');
+                        }
+                    };
+                }
+
+                document.getElementById('playerFileName').textContent = `影片檔案：${vInfo.filename}`;
+                videoEl.play().catch(() => {});
+            } else {
+                videoEl.classList.add('hidden');
+                imgEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+            }
+        }
+
+        function replayMouthVideo() {
+            const videoEl = document.getElementById('mouthVideoEl');
+            if (!videoEl.classList.contains('hidden')) {
+                videoEl.currentTime = 0;
+                videoEl.play().catch(() => {});
+            }
+        }
+
+        function closeMouthPlayer() {
+            const videoEl = document.getElementById('mouthVideoEl');
+            videoEl.pause();
+            document.getElementById('mouthPlayerPanel').classList.add('hidden');
+        }
+
+        function pickSingleMouthVideo() {
+            document.getElementById('singleVideoInput').click();
+        }
+
+        function handleSingleVideoPicked(event) {
+            const file = event.target.files[0];
+            if (!file || !state.activeMouthPhonemeId) return;
+            const url = URL.createObjectURL(file);
+            state.mouthVideos[state.activeMouthPhonemeId] = {
+                url,
+                filename: file.name,
+                isImage: file.type.startsWith('image/'),
+                isRelative: false
+            };
+            openMouthVideo(state.activeMouthPhonemeId);
+            const isVowel = state.activeMouthPhonemeId.startsWith('v');
+            renderPhonicsCards(isVowel ? 'vowels' : 'consonants');
+        }
+
+        function handleFolderVideos(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            let matchedCount = 0;
+
+            files.forEach(file => {
+                const baseName = file.name.replace(/\.[^/.]+$/, '').toLowerCase().trim();
+                const isImg = file.type.startsWith('image/');
+                const url = URL.createObjectURL(file);
+
+                allPhonemes.forEach(p => {
+                    const defBase = (p.defaultFile || '').replace(/\.[^/.]+$/, '').toLowerCase().trim();
+                    const matchByDefault = defBase && baseName === defBase;
+                    const matchById = baseName === p.id.toLowerCase();
+                    const matchByKeys = (p.keys || []).some(k => baseName === k.toLowerCase());
+
+                    if (matchByDefault || matchById || matchByKeys) {
+                        state.mouthVideos[p.id] = {
+                            url,
+                            filename: file.name,
+                            isImage: isImg,
+                            isRelative: false
+                        };
+                        matchedCount++;
+                    }
+                });
+            });
+
+            showGlobalToast(`✅ 成功匯入並自動配對了 ${matchedCount} 個音素的嘴型影片/圖片！`);
+            renderPhonicsCards('vowels');
+        }
+
+        // ================= 13. Google Sheets 雲端同步與初始化 =================
+        function saveGasUrl() {
+            const val = document.getElementById('gasUrlInput').value.trim();
+            state.gasUrl = val;
+            localStorage.setItem('p5_dict_gas_url', val);
+            const msg = document.getElementById('cloudTestMsg');
+            msg.textContent = "✅ 已儲存 Google Apps Script 網址！";
+            msg.classList.remove('hidden');
+        }
+
+        function syncResultToGoogleSheets(payload) {
+            if (!state.gasUrl) return;
+            fetch(state.gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        }
+
+        function sendTestCloudRecord() {
+            syncResultToGoogleSheets({
+                class: state.student ? state.student.class : "5A",
+                name: state.student ? state.student.name : "P.5 測試學生",
+                dictation: "P.5 Dictation 4",
+                part: "測試連線 Test",
+                mode: "全提示 (1.0x)",
+                correct: "10 / 10",
+                coins: state.student ? state.student.coins : 100,
+                score: state.student ? state.student.score : 1000
+            });
+            const msg = document.getElementById('cloudTestMsg');
+            msg.textContent = "🚀 已發送 P.5 測試成績紀錄到你的 Google 試算表！";
+            msg.classList.remove('hidden');
+        }
+
+        function initDefaultRelativeVideos() {
+            const allPhonemes = [...PHONICS_VOWELS, ...PHONICS_CONSONANTS];
+            const folderPrefix = encodeURIComponent('26-27 P.5 dictation');
+            allPhonemes.forEach(p => {
+                if (p.defaultFile && !state.mouthVideos[p.id]) {
+                    state.mouthVideos[p.id] = {
+                        url: `${folderPrefix}/${encodeURIComponent(p.defaultFile)}`,
+                        filename: p.defaultFile,
+                        isImage: false,
+                        isRelative: true
+                    };
+                }
+            });
+        }
+
+        window.onload = function() {
+            initDefaultRelativeVideos();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        };
+    </script>
+</body>
+</html>
